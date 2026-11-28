@@ -2,7 +2,7 @@
 
 用一座即時運作的 3D 辦公室，觀察團隊怎麼分工、交接，以及工作卡在哪裡。
 
-- 線上版：https://kevincheng840505.github.io/ai-office/ （需要先在 Settings → Pages 開啟）
+- 線上版：https://kevincheng840505.github.io/ai-office/ （已開啟 GitHub Pages）
 - 單一 HTML 檔，用 CDN 載入 Three.js，直接用瀏覽器打開 `index.html` 即可
 - 兩個部門：媒體／業務（Kyle 拍板）、工程（Jay 拍板）；重大決策由兩位合夥人一起決定
 - 「現況分工／建議分工」切換：兩種分工跑同一批任務，右側並排比較完成數、交付時間、卡關數、最高負載
