@@ -128,7 +128,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeri
 <div id="loading">辦公室燈光開啟中…</div>
 <div id="scene"></div>
 <div class="top">
-  <div class="brand"><h1>團隊 3D 辦公室</h1><p><span class="lg"><i style="background:var(--media)"></i>媒體／業務（Kyle 拍板）</span><span class="lg"><i style="background:var(--eng)"></i>工程（Jay 拍板）</span><span class="lg"><i style="background:var(--joint)"></i>合夥決策</span></p></div>
+  <div class="brand"><h1>團隊 3D 辦公室</h1><p>雙首長 COO ＋ CEO　<span class="lg"><i style="background:var(--media)"></i>媒體／業務（COO）</span><span class="lg"><i style="background:var(--eng)"></i>工程（CEO）</span><span class="lg"><i style="background:var(--joint)"></i>共同決策</span></p></div>
   <div class="ctrls">
     <div class="seg" id="mode" role="group" aria-label="分工模式"><button data-m="now" class="on">現況分工</button><button data-m="sug">建議分工</button></div>
     <div class="seg" id="speed" role="group" aria-label="模擬速度"><button data-s="1">×1</button><button data-s="3" class="on">×3</button><button data-s="8">×8</button></div>
@@ -188,18 +188,19 @@ let seed=1;const srnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^s
 const spick=a=>a[Math.floor(srnd()*a.length)];
 
 /* ---------- 團隊設定 ---------- */
-const DEPT={media:{name:'媒體／業務',css:'#ffb347',hex:0xffb347},eng:{name:'工程',css:'#4fc3f7',hex:0x4fc3f7},joint:{name:'合夥決策',css:'#c792ff',hex:0xc792ff}};
+const DEPT={media:{name:'媒體／業務',css:'#ffb347',hex:0xffb347},eng:{name:'工程',css:'#4fc3f7',hex:0x4fc3f7},joint:{name:'共同決策',css:'#c792ff',hex:0xc792ff}};
 const ROLES=[
- {id:'alvin',name:'Alvin',title:'分析師・球探',zone:'球探區',color:0x7bc96f,x:-13,side:-1,depts:['media','eng'],duty:'觀察與蒐集資料、球探報告、提供數據亮點',look:{hair:0x2a2018,style:'ballcap',hat:0x1f4a33,acc:'clipboard'}},
- {id:'ryan',name:'Ryan',title:'AI 科學家',zone:'AI 實驗室',color:0x5fb3ff,x:-7,side:-1,depts:['eng'],duty:'模型訓練與預測、自動化工具',look:{hair:0x15151a,style:'short',glasses:true}},
- {id:'lian',name:'Lian',title:'工程師',zone:'工程區',color:0x3fd0d4,x:-1,side:-1,depts:['eng'],duty:'功能開發、資料管線、系統維運',look:{hair:0x141414,style:'long',acc:'headphones'}},
- {id:'nina',name:'Nina',title:'設計師',zone:'設計室',color:0xc77dff,x:5,side:-1,depts:['media','eng'],duty:'介面、圖表、社群與提案視覺',look:{hair:0x5a3524,style:'bun'}},
- {id:'jay',name:'Jay',title:'合夥人・CEO・工程長',zone:'Jay 辦公室',color:0x4f8bff,x:-14,side:1,depts:['eng','joint'],duty:'產品方向、技術架構；工程端最後拍板',look:{hair:0x1b1b1f,style:'short',glasses:true}},
- {id:'kyle',name:'Kyle',title:'合夥人・COO（你）',zone:'營運區',color:0xffb347,x:-6,side:1,depts:['media','joint'],duty:'營運、對外業務與合作；媒體與業務最後拍板',look:{hair:0x2a1d14,style:'side',acc:'blazer'}},
- {id:'harry',name:'Harry',title:'分析師・媒體',zone:'媒體區',color:0xff6b6b,x:2,side:1,depts:['media'],duty:'把分析寫成文章、腳本與社群內容',look:{hair:0x3a2618,style:'spiky'}},
+ {id:'alvin',name:'球探',title:'分析師・兩部門共用',zone:'球探區',color:0x7bc96f,x:-13,side:-1,depts:['media','eng'],duty:'觀察與蒐集資料、球探報告、提供數據亮點',look:{hair:0x2a2018,style:'ballcap',hat:0x1f4a33,acc:'clipboard'}},
+ {id:'ryan',name:'AI 科學家',title:'工程部',zone:'AI 實驗室',color:0x5fb3ff,x:-7,side:-1,depts:['eng'],duty:'模型訓練與預測、自動化工具',look:{hair:0x15151a,style:'short',glasses:true}},
+ {id:'lian',name:'工程師',title:'工程部',zone:'工程區',color:0x3fd0d4,x:-1,side:-1,depts:['eng'],duty:'功能開發、資料管線、系統維運',look:{hair:0x141414,style:'long',acc:'headphones'}},
+ {id:'nina',name:'設計師',title:'兩部門共用',zone:'設計室',color:0xc77dff,x:5,side:-1,depts:['media','eng'],duty:'介面、圖表、社群與提案視覺',look:{hair:0x5a3524,style:'bun'}},
+ {id:'jay',name:'CEO',title:'雙首長・工程',zone:'共同執行長室',color:0x4f8bff,x:-15.8,side:1,depts:['eng','joint'],duty:'與 COO 並列的共同執行長：產品方向、技術架構，工程端由他拍板',look:{hair:0x1b1b1f,style:'short',glasses:true}},
+ {id:'kyle',name:'COO',title:'雙首長・營運（你）',zone:'共同執行長室',color:0xffb347,x:-12.2,side:1,depts:['media','joint'],duty:'與 CEO 並列的共同執行長：營運、對外業務與合作，媒體與業務由你拍板',look:{hair:0x2a1d14,style:'side',acc:'blazer'}},
+ {id:'harry',name:'媒體分析師',title:'媒體部',zone:'媒體區',color:0xff6b6b,x:2,side:1,depts:['media'],duty:'把分析寫成文章、腳本與社群內容',look:{hair:0x3a2618,style:'spiky'}},
 ];
 const byId={};ROLES.forEach((r,i)=>{r.i=i;r.az=-1.05+i*0.35;r.css='#'+r.color.toString(16).padStart(6,'0');byId[r.id]=r});
-const deskPos=r=>r.id==='jay'?[-14,8]:[r.x,r.side*6];
+const LEAD=id=>id==='jay'||id==='kyle';
+const deskPos=r=>LEAD(r.id)?[r.x,8]:[r.x,r.side*6];
 /* 每個步驟：[負責人, 名稱, 工時, 建議負責人, 建議工時] */
 const TYPES=[
  {k:'數據文章',dept:'media',w:3,flow:[['alvin','數據亮點',1.5,'ryan',.5],['harry','撰稿',3],['nina','圖卡',2,'harry',.8],['kyle','審核',.5],['kyle','排程發佈',.5,'harry',.4]],topics:['本週打者熱區分析','新秀投手球速趨勢','季後賽數據預測','守備指標大解析']},
@@ -208,10 +209,10 @@ const TYPES=[
  {k:'球探報告',dept:'eng',w:3,flow:[['alvin','蒐集',3,null,1.5],['ryan','建模',3],['lian','進系統',1.5],['nina','圖表',1.5],['jay','審核',1,'lian',.5]],topics:['高中投手觀察報告','選秀候選人評估','對手球隊分析','新球員潛力評估']},
  {k:'功能開發',dept:'eng',w:2,flow:[['jay','規格',1.5],['lian','開發',5],['nina','介面',2],['jay','審核上線',1,'lian',.7]],topics:['球員比較頁面','數據 API 新端點','報表匯出功能','會員儀表板']},
  {k:'模型更新',dept:'eng',w:1,flow:[['ryan','訓練',4],['lian','部署',1.5],['jay','審核',.8,'lian',.5]],topics:['球速預測模型 v2','傷病風險模型','打擊預測重新訓練']},
- {k:'重大決策',dept:'joint',w:1,flow:[['kyle','準備資料',1],['jay','技術評估',1.5],['pair','合夥決策',.75]],topics:['是否接下新合作案','明年產品方向','招募新成員','定價調整']},
+ {k:'重大決策',dept:'joint',w:1,flow:[['kyle','準備資料',1],['jay','技術評估',1.5],['pair','共同決策',.75]],topics:['是否接下新合作案','明年產品方向','招募新成員','定價調整']},
 ];
 const AUTO={k:'自動化維護',dept:'eng',w:0,flow:[['ryan','維護',1]],topics:['資料蒐集自動化工具']};
-const ADVICE={jay:'一般上線審查交給 Lian，Jay 只看重大的工程決策',nina:'社群圖卡改由 Harry 套模板，Nina 專心做介面與提案',kyle:'社群排程交給 Harry，你專注在對外業務與審核',alvin:'數據亮點和提案數據改用 Ryan 的自動化報表，Alvin 專心做球探蒐集，蒐集時間也減半',harry:'接手套模板做圖卡、社群排程，提案數據直接從自動化報表取用',lian:'接手一般上線審查，減少等 Jay 的時間',ryan:'每天花 1 小時維護自動化工具，並用工具快速產出數據亮點'};
+const ADVICE={jay:'一般上線審查交給工程師，CEO只看重大的工程決策',nina:'社群圖卡改由媒體分析師套模板，設計師專心做介面與提案',kyle:'社群排程交給媒體分析師，你專注在對外業務與審核',alvin:'數據亮點和提案數據改用AI科學家的自動化報表，球探專心做球探蒐集，蒐集時間也減半',harry:'接手套模板做圖卡、社群排程，提案數據直接從自動化報表取用',lian:'接手一般上線審查，減少等CEO的時間',ryan:'每天花 1 小時維護自動化工具，並用工具快速產出數據亮點'};
 const DAY0=540,DAY1=1140,CAP=480;
 
 /* ---------- 3D 基礎 ---------- */
@@ -257,9 +258,9 @@ function floorText(txt,color,x,z,w=4.2){
  m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);scene.add(m);return m}
 const rugs={};
 function rug(key,x,z,w,d,color){const c=new THREE.Color(color).multiplyScalar(.22);const m=box(w,.02,d,M(c,{roughness:.95}),x,.012,z,scene,false);rugs[key]=m;return m}
-ROLES.forEach(r=>{if(r.id==='jay')rug('jay',-14,7,7.4,9.4,r.color);else rug(r.id,r.x,r.side*7,5.4,9.2,r.color)});
+ROLES.forEach(r=>{if(LEAD(r.id))rug(r.id,r.x,7,3.7,9.4,r.color);else rug(r.id,r.x,r.side*7,5.4,9.2,r.color)});
 rug('meet',13.5,-7,8.4,9.4,0xc792ff);rug('pantry',9,7,5.4,9.4,0xd9a066);rug('lounge',15,7,5.4,9.4,0x8fb87a);
-ROLES.forEach(r=>{if(r.id==='jay')floorText(r.zone,r.css,-14,2.9,4.4);else floorText(r.zone,r.css,r.x,r.side*2.55,r.zone.length>3?4.6:3.6)});
+ROLES.forEach(r=>{if(!LEAD(r.id))floorText(r.zone,r.css,r.x,r.side*2.55,r.zone.length>3?4.6:3.6)});floorText('共同執行長室','#ffd9a0',-14,2.9,5);
 floorText('會議室','#d6b8ff',13.5,-2.55,3.6);floorText('茶水間','#e0b07a',9,2.55,3.6);floorText('休息區','#a9cf93',15,2.55,3.6);
 
 /* 外牆與窗景 */
@@ -307,9 +308,9 @@ function desk(key,x,z,side,color,zone,label){
  const info={key,top,topMat,screenMat,zone,label,color};
  [top,mon,sc].forEach(m=>{m.userData.hover=info;hoverables.push(m)});
  desks[key]=info;return info}
-ROLES.forEach(r=>{const [dx,dz]=deskPos(r);const d=desk(r.id,dx,dz,r.side,r.color,r.zone,r.name+' 的工位');if(r.id==='jay')d.top.scale.set(1.25,1,1.2);lamp(dx,dz,0xffb36b,r.id==='jay'?1.3:1.05,10)});
+ROLES.forEach(r=>{const [dx,dz]=deskPos(r);const d=desk(r.id,dx,dz,r.side,r.color,r.zone,r.name+' 的工位');lamp(dx,dz,0xffb36b,LEAD(r.id)?1.2:1.05,10)});
 
-/* Jay 辦公室擺設 */
+/* 共同執行長室擺設 */
 {const shelf=M(0x4a3a2c);box(.4,2.2,3.4,shelf,-17.6,1.1,8);for(let y=.5;y<2.2;y+=.55)for(let i=0;i<5;i++)box(.28,.4,.16,M(pick([0xc7533c,0xe0b04a,0x4a7fb5,0x7aa35c,0xd8d0c0])),-17.5,y+.22,6.6+i*.6);
  box(2.4,.5,1,M(0x5b4636),-14.5,.25,11,scene)}
 /* 會議室 */
@@ -396,8 +397,8 @@ function person(r){
 
 /* ---------- 位置 ---------- */
 const SP={
- desk:(r,az)=>r.id==='jay'?{key:'desk-jay',kind:'desk',chain:[V(-11.7,az),V(-11.7,3.4),V(-14,6.85)],face:0,sit:true,where:r.zone}:{key:'desk-'+r.id,kind:'desk',chain:[V(r.x,az),V(r.x,r.side*4.85)],face:r.side<0?Math.PI:0,sit:true,where:r.zone},
- visit:(r,az)=>r.id==='jay'?{key:'visit-jay',kind:'visit',chain:[V(-11.7,az),V(-11.7,3.4),V(-12.7,7.3)],face:-Math.PI/2,where:r.zone}:{key:'visit-'+r.id,kind:'visit',chain:[V(r.x,az),V(r.x,r.side*3.7),V(r.x+1.5,r.side*4.6)],face:-Math.PI/2,where:r.zone},
+ desk:(r,az)=>LEAD(r.id)?{key:'desk-'+r.id,kind:'desk',chain:[V(-11.7,az),V(-11.7,3.4),V(r.x,3.4),V(r.x,6.85)],face:0,sit:true,where:r.zone}:{key:'desk-'+r.id,kind:'desk',chain:[V(r.x,az),V(r.x,r.side*4.85)],face:r.side<0?Math.PI:0,sit:true,where:r.zone},
+ visit:(r,az)=>LEAD(r.id)?{key:'visit-'+r.id,kind:'visit',chain:[V(-11.7,az),V(-11.7,3.4),V(r.x+1.5,3.4),V(r.x+1.5,7.3)],face:-Math.PI/2,where:r.zone}:{key:'visit-'+r.id,kind:'visit',chain:[V(r.x,az),V(r.x,r.side*3.7),V(r.x+1.5,r.side*4.6)],face:-Math.PI/2,where:r.zone},
  seat:(j,az)=>{const sx=meetSeats[j%4],n=j<4;return {key:'seat'+j,kind:'meet',chain:n?[V(9.8,az),V(9.8,-9.7),V(sx,-9.7),V(sx,-8.9)]:[V(9.8,az),V(9.8,-4.3),V(sx,-4.3),V(sx,-5.1)],face:n?0:Math.PI,sit:true,where:'會議室'}},
  pantry:(k,az)=>{const [x,z]=[[7.9,6.1],[10.1,6.1],[7.9,7.9],[10.1,7.9]][k];return {key:'pantry'+k,kind:'break',chain:[V(x,az),V(x,z)],face:Math.atan2(9-x,7-z),where:'茶水間'}},
  sofa:(k,az)=>{const x=[14.2,15.8][k];return {key:'sofa'+k,kind:'break',chain:[V(x,az),V(x,8.45)],face:Math.PI,sit:true,where:'休息區'}},
@@ -417,7 +418,7 @@ function newTask(T,topic){const sug=mode==='sug';
  const stages=T.flow.map(([w,n,h,sw,sh])=>({who:sug&&sw?sw:w,name:n,dur:(sug&&sh?sh:h)*60*.6*(.85+srnd()*.3),chg:sug&&(sw||sh)?true:false}));
  return {id:'#'+(taskSeq++),type:T.k,dept:T.dept,topic:topic||spick(T.topics),stages,si:0,prog:0,status:'排隊',wait:0,created:wclock(),doneAt:null}}
 const cur=t=>t.stages[Math.min(t.si,t.stages.length-1)];
-const whoName=w=>w==='pair'?'Kyle 與 Jay':byId[w].name;
+const whoName=w=>w==='pair'?'COO 與 CEO':byId[w].name;
 const deskChain=id=>SP.desk(byId[id],0).chain;
 const posOf=id=>deskPos(byId[id]);
 
@@ -469,7 +470,7 @@ function finishStage(e){const t=e.task;e.task=null;e.done++;advance(t,e.r.id)}
 function dispatch(){
  const pool=[];TYPES.forEach(T=>{for(let i=0;i<T.w;i++)pool.push(T)});const T=spick(pool);
  const t=newTask(T);tasks.push(t);
- const boss=T.dept==='eng'?'jay':'kyle',first=t.stages[0].who==='pair'?'kyle':t.stages[0].who;
+ const boss=T.dept==='eng'?'jay':T.dept==='joint'?(srnd()<.5?'jay':'kyle'):'kyle',first=t.stages[0].who==='pair'?'kyle':t.stages[0].who;
  if(first===boss)t.status='排隊';else{t.status='交接中';sendPacket(boss,first,T.dept,()=>{t.status='排隊'})}
  log(`${byId[boss].name} 開出新任務：${T.k}「${t.topic}」`);const [x,z]=posOf(boss);pulse(x,z,DEPT[T.dept].hex)}
 function startMeeting(){
@@ -477,12 +478,12 @@ function startMeeting(){
  emps.forEach((e,j)=>{const call=()=>goTo(e,SP.seat(j,e.r.az),'前往晨會');if(e.state==='walk')e.pending=call;else call()})}
 function endMeeting(){const m=meeting;meeting=null;drawMeet('會議室','空閒中');log('晨會結束，大家回到工位');m.who.forEach(e=>{e.pending=null;if(e.state==='meet'&&!(pair&&pair.who.includes(e)))backToDesk(e)})}
 function tickPair(){
- if(pair){if(simMin>=pair.end&&pair.who.every(e=>e.state==='meet')){const t=pair.t,who=pair.who;pair=null;drawMeet('會議室','空閒中');log(`合夥決策完成：「${t.topic}」`);advance(t,'pair');who.forEach(backToDesk)}return}
+ if(pair){if(simMin>=pair.end&&pair.who.every(e=>e.state==='meet')){const t=pair.t,who=pair.who;pair=null;drawMeet('會議室','空閒中');log(`共同決策完成：「${t.topic}」`);advance(t,'pair');who.forEach(backToDesk)}return}
  if(meeting)return;
  const t=tasks.find(t=>t.status==='排隊'&&cur(t).who==='pair');if(!t)return;
  const k=emp('kyle'),j=emp('jay');const free=e=>e.state==='work'&&(!e.task||t.wait>120);
- if(free(k)&&free(j)){t.status='進行中';pair={t,end:simMin+cur(t).dur,who:[k,j]};drawMeet('合夥決策',t.topic);log(`Kyle 與 Jay 進會議室決定「${t.topic}」`);marks.push({m:simMin,c:DEPT.joint.css,label:'合夥決策「'+t.topic+'」'});
-  [k,j].forEach((e,i)=>goTo(e,SP.seat(i?4:0,e.r.az),'前往合夥決策'))}}
+ if(free(k)&&free(j)){t.status='進行中';pair={t,end:simMin+cur(t).dur,who:[k,j]};drawMeet('共同決策',t.topic);log(`COO 與 CEO 進會議室決定「${t.topic}」`);marks.push({m:simMin,c:DEPT.joint.css,label:'共同決策「'+t.topic+'」'});
+  [k,j].forEach((e,i)=>goTo(e,SP.seat(i?4:0,e.r.az),'前往共同決策'))}}
 function tickEmp(e,dm){
  if(e.state==='work'){
   if(!e.task){const list=tasks.filter(t=>t.status==='排隊'&&cur(t).who===e.r.id).sort((a,b)=>b.wait-a.wait);const t=list[0];
@@ -530,7 +531,7 @@ function taskStatus(t){const s=cur(t);
  if(t.status==='完成')return ['已完成，花 '+fmtH(t.doneAt-t.created),''];
  if(t.status==='交接中')return ['交接給 '+whoName(s.who),'hand'];
  if(t.status==='排隊'){const w=t.wait>=30?' '+fmtH(t.wait):'';return [(s.who==='pair'?'等兩人開會':'等 '+whoName(s.who))+w,t.wait>60?'stuck':'wait']}
- if(s.who==='pair')return ['合夥決策中','run'];
+ if(s.who==='pair')return ['共同決策中','run'];
  const e=emp(s.who);if(e.state==='work')return [s.name+'中 · '+e.r.name,'run'];return ['暫停 · '+e.r.name+'（'+stLabel(e).replace('前往','')+'）','pause']}
 function renderTasks(){
  const open=tasks.filter(t=>t.status!=='完成').sort((a,b)=>(b.status==='排隊'?b.wait:0)-(a.status==='排隊'?a.wait:0));
