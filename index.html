@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一人 AI 公司辦公室</title>
+<title>團隊 3D 辦公室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 策略遊戲的控制台，安靜、溫暖、有生命感
-   IDEA: 深夜裡一座精緻的辦公室模型，像桌上的透視模型屋
-   PICTURE: 全螢幕 3D 辦公室，員工走動、任務光線流動
-   COLOUR and TYPE: 深炭底、暖橘光線、每位員工一個識別色；Noto Sans TC
-   LAYOUT: 左任務看板、右團隊與社群 KPI、下方時間軸，窄螢幕收成抽屜 */
-:root{color-scheme:dark;--bg:#0a0e16;--panel:rgba(13,17,25,.84);--line:rgba(255,186,120,.16);--ink:#f3ece2;--dim:#a39b90;--acc:#ff8a2a;--gold:#ffc46b;--ok:#5fd39a;--meet:#b38cff;--rest:#8a93a6;--walk:#ff9a3d;--talk:#3fd0d4}
+/* VOICE: 策略遊戲的控制台，安靜、溫暖，看得出誰忙誰閒
+   IDEA: 深夜裡一座精緻的辦公室模型，真實團隊以 Q 版角色上班
+   PICTURE: 全螢幕 3D 辦公室，任務光線依部門著色，在人與人之間流動
+   COLOUR and TYPE: 深炭底；媒體／業務用橘色，工程用青色，合夥決策用紫色；Noto Sans TC
+   LAYOUT: 左邊任務看板，右邊團隊負載與比較，下方時間軸；窄螢幕時收成抽屜 */
+:root{color-scheme:dark;--bg:#0a0e16;--panel:rgba(13,17,25,.86);--line:rgba(255,186,120,.16);--ink:#f3ece2;--dim:#a39b90;--acc:#ff8a2a;--gold:#ffc46b;--ok:#5fd39a;--warn:#ffb347;--bad:#ff5d5d;--meet:#c792ff;--rest:#8a93a6;--walk:#ff9a3d;--talk:#3fd0d4;--media:#ffb347;--eng:#4fc3f7;--joint:#c792ff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -22,9 +22,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;pointer-events:none;z-index:5}
 .top>*{pointer-events:auto}
 .brand{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 16px;backdrop-filter:blur(10px)}
-.brand h1{margin:0;font-size:19px;line-height:1.2;letter-spacing:.02em}
+.brand h1{margin:0;font-size:19px;line-height:1.2}
 .brand p{margin:2px 0 0;color:var(--dim);font-size:13px}
-.brand p b{color:var(--ok);font-weight:500}
+.lg{display:inline-flex;align-items:center;gap:4px;margin-right:8px;white-space:nowrap}
+.lg i{width:9px;height:9px;border-radius:2px;display:inline-block}
 .ctrls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .btn,.seg button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:40px;backdrop-filter:blur(10px);transition:border-color .2s,background .2s}
 .btn:hover,.seg button:hover{border-color:rgba(255,170,90,.5)}
@@ -33,53 +34,62 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg button{border-radius:0;padding:0 12px}
 .seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
 .seg button.on{background:#3a2412;color:#ffd6ad;border-color:var(--acc)}
+#mode button.on[data-m="sug"]{background:#123227;color:#a8f0cd;border-color:var(--ok)}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .mob{display:none}
-.panel{position:fixed;top:84px;bottom:112px;width:310px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);overflow:auto;padding:14px;z-index:4;scrollbar-width:thin;scrollbar-color:rgba(255,180,110,.25) transparent}
+.panel{position:fixed;top:84px;bottom:112px;width:320px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);overflow:auto;padding:14px;z-index:4;scrollbar-width:thin;scrollbar-color:rgba(255,180,110,.25) transparent}
 #left{left:12px}#right{right:12px}
 .panel h2{margin:0;font-size:15px;color:var(--gold)}
-.ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px}
 .ph span{color:var(--dim);font-size:13px}
-.task{border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.025);border-radius:10px;padding:9px 10px;margin-bottom:8px}
+.task{border:1px solid rgba(255,255,255,.06);border-left:3px solid var(--d);background:rgba(255,255,255,.025);border-radius:10px;padding:9px 10px;margin-bottom:8px}
 .task.done{opacity:.5}
+.task.stuck{background:rgba(255,93,93,.07);border-color:rgba(255,93,93,.35);border-left-color:var(--d)}
 .trow{display:flex;gap:6px;align-items:center;font-size:13px}
 .code{color:var(--dim);font-variant-numeric:tabular-nums}
-.tag{padding:1px 7px;border-radius:6px;background:rgba(255,196,107,.12);color:var(--gold);white-space:nowrap}
+.tag{padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--d) 18%,transparent);color:var(--d);white-space:nowrap}
 .st{margin-left:auto;white-space:nowrap;color:var(--dim)}
-.st.run{color:var(--ok)}.st.wait{color:#d7b98a}.st.hand{color:var(--gold)}.st.pause{color:var(--meet)}
+.st.run{color:var(--ok)}.st.wait{color:#d7b98a}.st.hand{color:var(--gold)}.st.pause{color:var(--meet)}.st.stuck{color:var(--bad)}
 .ttl{margin:5px 0 6px;font-weight:500;font-size:14px}
 .flow{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:6px}
 .flow i{font-style:normal;font-size:13px;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.05);color:#7d776f;white-space:nowrap}
 .flow i.ok{color:#cfc6ba}.flow i.cur{color:#111;background:var(--c)}
+.flow i.chg{box-shadow:inset 0 -2px 0 var(--ok)}
 .bar{height:4px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;transition:width .3s}
 .note{color:var(--dim);font-size:13px;margin:10px 0 0}
-.mem{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 9px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:7px 8px;min-height:44px}
+.mem{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:3px 9px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:7px 8px;min-height:44px}
 .mem:hover{background:rgba(255,255,255,.05)}
 .dot{width:12px;height:12px;border-radius:50%}
 .nm b{font-weight:500}.nm small{color:var(--dim);margin-left:6px;font-size:13px}
 .sx{font-size:13px;white-space:nowrap}
 .s-work{color:var(--ok)}.s-idle{color:var(--rest)}.s-walk{color:var(--walk)}.s-meet{color:var(--meet)}.s-break{color:var(--rest)}.s-visit{color:var(--talk)}
-.mem .mini{grid-column:2/4;height:3px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden}
-.mem .mini i{display:block;height:100%}
+.load{grid-column:2/4;display:flex;align-items:center;gap:8px}
+.load .lb{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;display:flex}
+.load .lb i{display:block;height:100%}
+.load span{font-size:13px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:7.5em;text-align:right}
+.load span.hot{color:var(--bad);font-weight:500}.load span.warm{color:var(--warn)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
 .kpi{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:9px 10px}
-.kpi.big{grid-column:1/3}
 .kpi small{color:var(--dim);font-size:13px;display:block}
-.kpi b{font-size:22px;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.01em}
-.kpi.big b{font-size:30px}
-.kpi em{font-style:normal;color:var(--ok);font-size:13px;margin-left:6px}
-#spark{width:100%;height:46px;display:block;margin-top:4px}
+.kpi b{font-size:22px;font-variant-numeric:tabular-nums;font-weight:700}
+.kpi b.bad{color:var(--bad)}
 .sec{margin-top:16px}
-#timeline{position:fixed;left:12px;right:12px;bottom:12px;height:88px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,330px);gap:16px;align-items:center;padding:10px 16px;z-index:4}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.cmp th,.cmp td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right}
+.cmp th:first-child,.cmp td:first-child{text-align:left;color:var(--dim)}
+.cmp th{color:var(--dim);font-weight:500}
+.cmp .good{color:var(--ok)}
+.tip2{font-size:13px;color:var(--dim);margin:8px 0 0}
+#timeline{position:fixed;left:12px;right:12px;bottom:12px;height:88px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,340px);gap:16px;align-items:center;padding:10px 16px;z-index:4}
 .clock b{display:block;font-size:30px;font-variant-numeric:tabular-nums;line-height:1}
-.clock span{color:var(--dim);font-size:13px}
+.clock span{color:var(--dim);font-size:13px;white-space:nowrap}
 .track{position:relative;height:56px}
 .rail{position:absolute;left:0;right:0;top:24px;height:6px;border-radius:3px;background:rgba(255,255,255,.07)}
 .past{position:absolute;left:0;top:24px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(255,138,42,.15),rgba(255,138,42,.7))}
 .tick{position:absolute;top:36px;font-size:13px;color:#7d776f;transform:translateX(-50%);font-variant-numeric:tabular-nums}
 .ev{position:absolute;top:2px;font-size:13px;color:var(--meet);white-space:nowrap;transform:translateX(-50%)}
-.evb{position:absolute;top:22px;height:10px;border-radius:3px;background:rgba(179,140,255,.45)}
+.evb{position:absolute;top:22px;height:10px;border-radius:3px;background:rgba(199,146,255,.45)}
 .pub{position:absolute;top:21px;width:12px;height:12px;border-radius:50%;transform:translateX(-50%);border:2px solid #0d1119}
 #head{position:absolute;top:14px;width:2px;height:26px;background:var(--gold);box-shadow:0 0 10px var(--gold);transform:translateX(-1px)}
 #log{font-size:13px;color:var(--dim);display:flex;flex-direction:column;gap:3px;overflow:hidden;max-height:68px}
@@ -87,29 +97,30 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #log div:first-child{color:var(--ink)}
 #log time{color:var(--gold);margin-right:6px;font-variant-numeric:tabular-nums}
 #tip{position:fixed;pointer-events:none;background:rgba(10,13,20,.92);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;z-index:9;display:none;white-space:nowrap}
-#card{position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(340px,92vw);background:rgba(13,17,25,.94);border:1px solid var(--line);border-radius:14px;padding:14px 16px;z-index:8;display:none;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#card{position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(360px,92vw);background:rgba(13,17,25,.95);border:1px solid var(--line);border-radius:14px;padding:14px 16px;z-index:8;display:none;box-shadow:0 18px 50px rgba(0,0,0,.45);max-height:calc(100vh - 210px);overflow:auto}
 #card.show{display:block}
 #card h3{margin:0;font-size:20px}
 #card .role{font-size:14px;margin-top:2px}
 #card dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 10px;margin:12px 0}
 #card dt{color:var(--dim)}#card dd{margin:0}
+#card .adv{background:rgba(95,211,154,.08);border:1px solid rgba(95,211,154,.25);border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:10px}
 #card .acts{display:flex;gap:8px}
 #card .acts .btn{flex:1}
 #hint{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:rgba(10,13,20,.8);border:1px solid var(--line);padding:6px 14px;border-radius:20px;color:var(--dim);font-size:13px;z-index:3;transition:opacity 1s;white-space:nowrap}
 #loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim);z-index:20;background:var(--bg);transition:opacity .6s}
-@media(max-width:1000px){
+@media(max-width:1100px){
  .panel{display:none;left:12px!important;right:12px!important;width:auto;top:132px;bottom:108px}
  .panel.open{display:block}
  .mob{display:inline-block}
  .top{flex-direction:column;align-items:stretch}
  .ctrls{justify-content:flex-start}
  #card{top:132px}
- #timeline{grid-template-columns:76px minmax(0,1fr);height:84px}
+ #timeline{grid-template-columns:84px minmax(0,1fr);height:84px}
  #log{display:none}
  .clock b{font-size:22px}
  #hint{display:none}
 }
-@media(max-width:600px){.brand p{display:none}.brand{padding:6px 12px}.brand h1{font-size:17px}.ctrls{gap:5px;flex-wrap:nowrap}.btn,.seg button{padding:0 8px;font-size:13px}.panel,#card{top:112px}.tick:nth-child(odd){display:none}}
+@media(max-width:600px){.brand p{display:none}.brand{padding:6px 12px}.brand h1{font-size:17px}.ctrls{gap:5px}.btn,.seg button{padding:0 8px;font-size:13px}.panel,#card{top:160px}.tick:nth-child(odd){display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -117,11 +128,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <div id="loading">辦公室燈光開啟中…</div>
 <div id="scene"></div>
 <div class="top">
-  <div class="brand"><h1>Kevin 的一人 AI 公司</h1><p>個人 IP 品牌工作室 · 社群營造部 <b>● 營運中</b></p></div>
+  <div class="brand"><h1>團隊 3D 辦公室</h1><p><span class="lg"><i style="background:var(--media)"></i>媒體／業務（Kyle 拍板）</span><span class="lg"><i style="background:var(--eng)"></i>工程（Jay 拍板）</span><span class="lg"><i style="background:var(--joint)"></i>合夥決策</span></p></div>
   <div class="ctrls">
+    <div class="seg" id="mode" role="group" aria-label="分工模式"><button data-m="now" class="on">現況分工</button><button data-m="sug">建議分工</button></div>
     <div class="seg" id="speed" role="group" aria-label="模擬速度"><button data-s="1">×1</button><button data-s="3" class="on">×3</button><button data-s="8">×8</button></div>
     <button class="btn" id="followBtn">跟拍</button>
-    <button class="btn" id="dayBtn">切換白天</button>
+    <button class="btn" id="dayBtn">白天</button>
     <button class="btn mob" id="mTask">任務</button>
     <button class="btn mob" id="mTeam">團隊</button>
   </div>
@@ -130,33 +142,36 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <section class="panel" id="left" aria-label="任務看板">
   <div class="ph"><h2>任務看板</h2><span id="taskCount"></span></div>
   <div id="taskList"></div>
-  <p class="note">示範數據：任務與數字皆為模擬，之後可接上你的真實社群帳號。</p>
+  <p class="note">示範數據：任務與工時是依職稱估的模擬值，之後可以換成你們的真實數字。</p>
 </section>
 
-<section class="panel" id="right" aria-label="團隊與社群指標">
-  <div class="ph"><h2>團隊狀態</h2><span id="teamSum"></span></div>
+<section class="panel" id="right" aria-label="團隊負載">
+  <div class="ph"><h2>團隊負載</h2><span>待辦工時／一天 8 小時</span></div>
   <div id="team"></div>
   <div class="sec">
-    <div class="ph"><h2>社群指標</h2><span>今日</span></div>
+    <div class="ph"><h2>營運指標</h2><span id="modeName">現況分工</span></div>
     <div class="kpis">
-      <div class="kpi big"><small>社群成員</small><b id="kMem">0</b><em id="kMemD"></em><svg id="spark" aria-label="社群成員走勢"></svg></div>
-      <div class="kpi"><small>平均互動率</small><b id="kEr">0%</b></div>
-      <div class="kpi"><small>今日互動數</small><b id="kInt">0</b></div>
-      <div class="kpi"><small>本週內容產出</small><b id="kOut">0</b></div>
-      <div class="kpi"><small>留言回覆率</small><b id="kRep">0%</b></div>
+      <div class="kpi"><small>完成任務</small><b id="kDone">0</b></div>
+      <div class="kpi"><small>平均交付時間</small><b id="kLead">–</b></div>
+      <div class="kpi"><small>卡關中（等超過 1 小時）</small><b id="kStuck">0</b></div>
+      <div class="kpi"><small>最大瓶頸</small><b id="kNeck">–</b></div>
     </div>
+  </div>
+  <div class="sec">
+    <div class="ph"><h2>現況 vs 建議</h2><span id="cmpNote"></span></div>
+    <div id="cmp"></div>
   </div>
 </section>
 
 <footer id="timeline">
-  <div class="clock"><b id="clock">09:20</b><span id="day">第 1 天</span></div>
+  <div class="clock"><b id="clock">09:00</b><span id="day">第 1 天</span></div>
   <div class="track" id="track"><div class="rail"></div><div class="past" id="past"></div><div id="marks"></div><div id="head"></div></div>
   <div id="log" aria-live="polite"></div>
 </footer>
 
 <div id="tip"></div>
-<div id="card" role="dialog" aria-label="員工資訊"></div>
-<div id="hint">拖曳旋轉 · 滾輪縮放 · 右鍵平移 · 點員工看詳情</div>
+<div id="card" role="dialog" aria-label="成員資訊"></div>
+<div id="hint">拖曳旋轉 · 滾輪縮放 · 右鍵平移 · 點人物看負載 · 切換「建議分工」比較差異</div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -165,39 +180,39 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a), rint=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
 const fmtT=m=>{m=Math.floor(m);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const fmtN=n=>Math.round(n).toLocaleString('zh-TW');
+const fmtH=m=>(m/60).toFixed(1)+'h';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FONT='"Noto Sans TC",system-ui,sans-serif';
+/* 可重現的亂數：讓「現況」與「建議」跑同一批任務 */
+let seed=1;const srnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const spick=a=>a[Math.floor(srnd()*a.length)];
 
-/* ---------- 公司設定 ---------- */
+/* ---------- 團隊設定 ---------- */
+const DEPT={media:{name:'媒體／業務',css:'#ffb347',hex:0xffb347},eng:{name:'工程',css:'#4fc3f7',hex:0x4fc3f7},joint:{name:'合夥決策',css:'#c792ff',hex:0xc792ff}};
 const ROLES=[
- {id:'ce',name:'阿策',title:'品牌策略師',zone:'策略區',color:0xe8a33d,x:-13,side:-1,duty:'社群定位、話題企劃、活動規劃'},
- {id:'wr',name:'小文',title:'內容寫手',zone:'內容區',color:0x5fb3ff,x:-7,side:-1,duty:'貼文文案、串文、回覆腳本'},
- {id:'ds',name:'美美',title:'視覺設計師',zone:'設計區',color:0xc77dff,x:-1,side:-1,duty:'貼文圖卡、活動主視覺'},
- {id:'ed',name:'阿剪',title:'短影音剪輯師',zone:'影音剪輯室',color:0xff5d73,x:5,side:-1,duty:'Reels、Shorts、直播剪輯'},
- {id:'so',name:'小社',title:'社群經營',zone:'社群區',color:0x5fd39a,x:-6,side:1,duty:'發佈排程、回留言、經營社團'},
- {id:'da',name:'數數',title:'數據分析師',zone:'數據區',color:0x3fd0d4,x:2,side:1,duty:'互動分析、成員成長追蹤'},
+ {id:'alvin',name:'Alvin',title:'分析師・球探',zone:'球探區',color:0x7bc96f,x:-13,side:-1,depts:['media','eng'],duty:'觀察與蒐集資料、球探報告、提供數據亮點',look:{hair:0x2a2018,style:'ballcap',hat:0x1f4a33,acc:'clipboard'}},
+ {id:'ryan',name:'Ryan',title:'AI 科學家',zone:'AI 實驗室',color:0x5fb3ff,x:-7,side:-1,depts:['eng'],duty:'模型訓練與預測、自動化工具',look:{hair:0x15151a,style:'short',glasses:true}},
+ {id:'lian',name:'Lian',title:'工程師',zone:'工程區',color:0x3fd0d4,x:-1,side:-1,depts:['eng'],duty:'功能開發、資料管線、系統維運',look:{hair:0x141414,style:'long',acc:'headphones'}},
+ {id:'nina',name:'Nina',title:'設計師',zone:'設計室',color:0xc77dff,x:5,side:-1,depts:['media','eng'],duty:'介面、圖表、社群與提案視覺',look:{hair:0x5a3524,style:'bun'}},
+ {id:'jay',name:'Jay',title:'合夥人・CEO・工程長',zone:'Jay 辦公室',color:0x4f8bff,x:-14,side:1,depts:['eng','joint'],duty:'產品方向、技術架構；工程端最後拍板',look:{hair:0x1b1b1f,style:'short',glasses:true}},
+ {id:'kyle',name:'Kyle',title:'合夥人・COO（你）',zone:'營運區',color:0xffb347,x:-6,side:1,depts:['media','joint'],duty:'營運、對外業務與合作；媒體與業務最後拍板',look:{hair:0x2a1d14,style:'side',acc:'blazer'}},
+ {id:'harry',name:'Harry',title:'分析師・媒體',zone:'媒體區',color:0xff6b6b,x:2,side:1,depts:['media'],duty:'把分析寫成文章、腳本與社群內容',look:{hair:0x3a2618,style:'spiky'}},
 ];
-const byId={};ROLES.forEach((r,i)=>{r.i=i;r.az=-0.9+i*0.36;r.css='#'+r.color.toString(16).padStart(6,'0');byId[r.id]=r});
+const byId={};ROLES.forEach((r,i)=>{r.i=i;r.az=-1.05+i*0.35;r.css='#'+r.color.toString(16).padStart(6,'0');byId[r.id]=r});
+const deskPos=r=>r.id==='jay'?[-14,8]:[r.x,r.side*6];
+/* 每個步驟：[負責人, 名稱, 工時, 建議負責人, 建議工時] */
 const TYPES=[
- {k:'社群貼文',flow:[['ce','選題'],['wr','撰寫'],['ds','設計'],['so','發佈'],['da','成效']]},
- {k:'短影音',flow:[['ce','企劃'],['wr','腳本'],['ed','剪輯'],['so','發佈'],['da','成效']]},
- {k:'社群活動',flow:[['ce','活動企劃'],['ds','主視覺'],['so','發佈'],['da','成效']]},
- {k:'直播',flow:[['ce','企劃'],['wr','流程稿'],['ed','精華剪輯'],['so','發佈'],['da','成效']]},
- {k:'粉絲問答',flow:[['so','收集提問'],['wr','撰寫回覆'],['so','發佈'],['da','成效']]},
- {k:'留言互動',flow:[['so','回覆留言'],['da','情緒分析']]},
+ {k:'數據文章',dept:'media',w:3,flow:[['alvin','數據亮點',1.5,'ryan',.5],['harry','撰稿',3],['nina','圖卡',2,'harry',.8],['kyle','審核',.5],['kyle','排程發佈',.5,'harry',.4]],topics:['本週打者熱區分析','新秀投手球速趨勢','季後賽數據預測','守備指標大解析']},
+ {k:'社群貼文',dept:'media',w:3,flow:[['harry','腳本',1.5],['nina','設計',1.5,'harry',.7],['kyle','審核',.3],['kyle','發佈',.4,'harry',.3]],topics:['30 秒看懂進階數據','球探的一天','本週最佳表現','數據冷知識']},
+ {k:'業務提案',dept:'media',w:2,flow:[['kyle','接洽',1],['alvin','數據整理',2,'harry',.8],['harry','提案撰寫',2],['nina','美化',1.5],['kyle','拍板',.5]],topics:['球隊數據合作提案','媒體授權洽談','贊助商簡報','學校合作方案']},
+ {k:'球探報告',dept:'eng',w:3,flow:[['alvin','蒐集',3,null,1.5],['ryan','建模',3],['lian','進系統',1.5],['nina','圖表',1.5],['jay','審核',1,'lian',.5]],topics:['高中投手觀察報告','選秀候選人評估','對手球隊分析','新球員潛力評估']},
+ {k:'功能開發',dept:'eng',w:2,flow:[['jay','規格',1.5],['lian','開發',5],['nina','介面',2],['jay','審核上線',1,'lian',.7]],topics:['球員比較頁面','數據 API 新端點','報表匯出功能','會員儀表板']},
+ {k:'模型更新',dept:'eng',w:1,flow:[['ryan','訓練',4],['lian','部署',1.5],['jay','審核',.8,'lian',.5]],topics:['球速預測模型 v2','傷病風險模型','打擊預測重新訓練']},
+ {k:'重大決策',dept:'joint',w:1,flow:[['kyle','準備資料',1],['jay','技術評估',1.5],['pair','合夥決策',.75]],topics:['是否接下新合作案','明年產品方向','招募新成員','定價調整']},
 ];
-const TOPICS={
- '社群貼文':['你每天用哪個 AI 工具？','一人公司的一天','新成員自我介紹串','我的內容工作流大公開','本週話題：AI 會取代誰'],
- '短影音':['30 秒看懂我的社群策略','3 個讓留言變多的小技巧','幕後：一支影片怎麼做出來','新手最常踩的 3 個坑'],
- '社群活動':['30 天打卡挑戰','留言抽獎：送一對一諮詢','粉絲作品分享週','會員限定線上小聚'],
- '直播':['一人公司 Q&A 直播','和成員一起拆解爆款貼文','週五夜聊：創作卡關怎麼辦'],
- '粉絲問答':['本月讀者提問精選','新手提問：從 0 開始經營社群','成員問：怎麼找到自己的定位'],
- '留言互動':['回覆昨晚貼文留言','整理社團新問題','私訊分類與回覆'],
-};
-const EVENTS=[{m:570,name:'晨會',dur:30,who:'all'},{m:900,name:'選題會',dur:30,who:['ce','wr','ds','ed','so']},{m:1110,name:'成效檢討',dur:20,who:['ce','so','da']}];
-const DAY0=540,DAY1=1260;
-const SAMPLE_ER=[4.2,6.8];
+const AUTO={k:'自動化維護',dept:'eng',w:0,flow:[['ryan','維護',1]],topics:['資料蒐集自動化工具']};
+const ADVICE={jay:'一般上線審查交給 Lian，Jay 只看重大的工程決策',nina:'社群圖卡改由 Harry 套模板，Nina 專心做介面與提案',kyle:'社群排程交給 Harry，你專注在對外業務與審核',alvin:'數據亮點和提案數據改用 Ryan 的自動化報表，Alvin 專心做球探蒐集，蒐集時間也減半',harry:'接手套模板做圖卡、社群排程，提案數據直接從自動化報表取用',lian:'接手一般上線審查，減少等 Jay 的時間',ryan:'每天花 1 小時維護自動化工具，並用工具快速產出數據亮點'};
+const DAY0=540,DAY1=1140,CAP=480;
 
 /* ---------- 3D 基礎 ---------- */
 const V=(x,z,y=0)=>new THREE.Vector3(x,y,z);
@@ -210,10 +225,10 @@ $('#scene').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x0a0e16);scene.fog=new THREE.Fog(0x0a0e16,70,170);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,400);
-const narrow=innerWidth<1000;
+const narrow=innerWidth<1100;
 camera.position.set(narrow?24:15,narrow?34:19,narrow?36:22);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.target.set(narrow?0:1,0,narrow?0:1.5);controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=1.36;controls.minDistance=5;controls.maxDistance=90;
+controls.target.set(narrow?0:1,0,narrow?0:1.5);controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=1.36;controls.minDistance=4;controls.maxDistance=90;
 
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:.04},o));
 function box(w,h,d,mat,x,y,z,parent=scene,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
@@ -230,27 +245,22 @@ function lamp(x,z,c=0xffb36b,i=1.1,d=11){const l=new THREE.PointLight(c,i,d,1.6)
 /* 底座與地板 */
 const FW=36,FD=24;
 box(FW+1.2,.7,FD+1.2,M(0x171a21),0,-.35,0);
-const floorMat=M(0x2a292d,{roughness:.92});
-box(FW,.02,FD,floorMat,0,-.01,0,scene,false);
+box(FW,.02,FD,M(0x2a292d,{roughness:.92}),0,-.01,0,scene,false);
 const trimMat=new THREE.MeshBasicMaterial({color:0xff7a1a});
-box(FW+1.2,.05,.05,trimMat,0,.0,FD/2+.6,scene,false);box(.05,.05,FD+1.2,trimMat,FW/2+.6,0,0,scene,false);
+box(FW+1.2,.05,.05,trimMat,0,0,FD/2+.6,scene,false);box(.05,.05,FD+1.2,trimMat,FW/2+.6,0,0,scene,false);
 box(FW,.012,3.4,M(0x37353a,{roughness:.85}),0,.006,0,scene,false);
 const groundMat=M(0x0b0f16,{roughness:1});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.7;ground.receiveShadow=true;scene.add(ground);
-
-/* 地面標籤 */
 function floorText(txt,color,x,z,w=4.2){
- const t=canvasTex(512,128,(g,W,H)=>{g.font=`700 64px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.globalAlpha=.85;g.fillText(txt,W/2,H/2)});
+ const t=canvasTex(512,128,(g,W,H)=>{g.font=`700 60px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.globalAlpha=.85;g.fillText(txt,W/2,H/2)});
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
  m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);scene.add(m);return m}
-
-/* 區域地毯 */
 const rugs={};
 function rug(key,x,z,w,d,color){const c=new THREE.Color(color).multiplyScalar(.22);const m=box(w,.02,d,M(c,{roughness:.95}),x,.012,z,scene,false);rugs[key]=m;return m}
-ROLES.forEach(r=>rug(r.id,r.x,r.side*7,5.4,9.2,r.color));
-rug('ceo',-14,7,7.4,9.4,0xf3d9a8);rug('meet',13.5,-7,8.4,9.4,0xb38cff);rug('pantry',9,7,5.4,9.4,0xd9a066);rug('lounge',15,7,5.4,9.4,0x8fb87a);
-ROLES.forEach(r=>floorText(r.zone,r.css,r.x,r.side*2.55,r.zone.length>3?4.6:3.6));
-floorText('創辦人室','#f3d9a8',-14,2.9,4);floorText('會議室','#c7a8ff',13.5,-2.55,3.6);floorText('茶水間','#e0b07a',9,2.55,3.6);floorText('休息區','#a9cf93',15,2.55,3.6);
+ROLES.forEach(r=>{if(r.id==='jay')rug('jay',-14,7,7.4,9.4,r.color);else rug(r.id,r.x,r.side*7,5.4,9.2,r.color)});
+rug('meet',13.5,-7,8.4,9.4,0xc792ff);rug('pantry',9,7,5.4,9.4,0xd9a066);rug('lounge',15,7,5.4,9.4,0x8fb87a);
+ROLES.forEach(r=>{if(r.id==='jay')floorText(r.zone,r.css,-14,2.9,4.4);else floorText(r.zone,r.css,r.x,r.side*2.55,r.zone.length>3?4.6:3.6)});
+floorText('會議室','#d6b8ff',13.5,-2.55,3.6);floorText('茶水間','#e0b07a',9,2.55,3.6);floorText('休息區','#a9cf93',15,2.55,3.6);
 
 /* 外牆與窗景 */
 const wallMat=M(0x262930,{roughness:.9});
@@ -297,12 +307,11 @@ function desk(key,x,z,side,color,zone,label){
  const info={key,top,topMat,screenMat,zone,label,color};
  [top,mon,sc].forEach(m=>{m.userData.hover=info;hoverables.push(m)});
  desks[key]=info;return info}
-ROLES.forEach(r=>{desk(r.id,r.x,r.side*6,r.side,r.color,r.zone,r.name+' 的工位');lamp(r.x,r.side*6,0xffb36b,1.05,10)});
+ROLES.forEach(r=>{const [dx,dz]=deskPos(r);const d=desk(r.id,dx,dz,r.side,r.color,r.zone,r.name+' 的工位');if(r.id==='jay')d.top.scale.set(1.25,1,1.2);lamp(dx,dz,0xffb36b,r.id==='jay'?1.3:1.05,10)});
 
-/* 創辦人室 */
-{const d=desk('ceo',-14,8,1,0xffd59a,'創辦人室','Kevin 的辦公桌');d.top.scale.set(1.25,1,1.2);
- const shelf=M(0x4a3a2c);box(.4,2.2,3.4,shelf,-17.6,1.1,8);for(let y=.5;y<2.2;y+=.55)for(let i=0;i<5;i++)box(.28,.4,.16,M(pick([0xc7533c,0xe0b04a,0x4a7fb5,0x7aa35c,0xd8d0c0])),-17.5,y+.22,6.6+i*.6);
- box(2.4,.5,1,M(0x5b4636),-14.5,.25,11,scene);lamp(-14,7,0xffc890,1.3,11)}
+/* Jay 辦公室擺設 */
+{const shelf=M(0x4a3a2c);box(.4,2.2,3.4,shelf,-17.6,1.1,8);for(let y=.5;y<2.2;y+=.55)for(let i=0;i<5;i++)box(.28,.4,.16,M(pick([0xc7533c,0xe0b04a,0x4a7fb5,0x7aa35c,0xd8d0c0])),-17.5,y+.22,6.6+i*.6);
+ box(2.4,.5,1,M(0x5b4636),-14.5,.25,11,scene)}
 /* 會議室 */
 const meetSeats=[11,12.4,13.8,15.2];
 {const t=box(5.2,.1,2,M(0x4b3b2e,{roughness:.4}),13.1,.78,-7);box(.3,.72,.3,M(0x22252b),13.1,.38,-7);
@@ -350,162 +359,232 @@ const pulseGeo=new THREE.RingGeometry(.8,1,48);
 const pulses=[];
 function pulse(x,z,color){const m=new THREE.Mesh(pulseGeo,new THREE.MeshBasicMaterial({color,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,.05,z);scene.add(m);pulses.push({m,t:0})}
 
-/* ---------- 員工 ---------- */
-function labelSprite(text,color){const t=canvasTex(320,80,(g,W,H)=>{g.font=`700 40px ${FONT}`;const tw=g.measureText(text).width+40;const x=(W-tw)/2;g.fillStyle='rgba(10,13,20,.78)';g.beginPath();g.roundRect?g.roundRect(x,10,tw,60,30):g.rect(x,10,tw,60);g.fill();g.fillStyle=color;g.fillRect(x+16,34,12,12);g.fillStyle='#f3ece2';g.textAlign='left';g.textBaseline='middle';g.fillText(text,x+36,41)});
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(1.9,.475,1);s.position.y=2.05;s.renderOrder=5;return s}
-const capGeo=new THREE.CapsuleGeometry(.27,.5,4,12),headGeo=new THREE.SphereGeometry(.24,20,14),eyeGeo=new THREE.BoxGeometry(.05,.07,.03),ringGeo=new THREE.RingGeometry(.4,.52,36);
-const skin=M(0xf0d8bf,{roughness:.6}),eyeMat=new THREE.MeshBasicMaterial({color:0x1a1a1a});
-function person(color,name,css){const g=new THREE.Group();
- const body=new THREE.Mesh(capGeo,M(color,{roughness:.5}));body.position.y=.62;body.castShadow=true;g.add(body);
- const head=new THREE.Mesh(headGeo,skin);head.position.y=1.37;head.castShadow=true;g.add(head);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.25,16,10,0,Math.PI*2,0,Math.PI*.5),M(new THREE.Color(color).multiplyScalar(.45)));hair.position.y=1.4;hair.rotation.x=-.25;g.add(hair);
- [-.08,.08].forEach(x=>{const e=new THREE.Mesh(eyeGeo,eyeMat);e.position.set(x,1.38,.22);g.add(e)});
- const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0x5fd39a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;g.add(ring);
- const lbl=labelSprite(name,css);g.add(lbl);g.scale.setScalar(1.3);scene.add(g);return {g,body,head,ring,lbl}}
+
+const deptMat={};for(const k in DEPT){const m=taskLineMat.clone();m.color.set(DEPT[k].hex);deptMat[k]=m}
+walkLineMat.color.set(0xffe0b0);walkLineMat.opacity=.55;
+
+/* ---------- Q 版角色 ---------- */
+function labelSprite(text,color){const t=canvasTex(320,80,(g,W,H)=>{g.font=`700 40px ${FONT}`;const tw=g.measureText(text).width+40;const x=(W-tw)/2;g.fillStyle='rgba(10,13,20,.8)';g.beginPath();g.roundRect?g.roundRect(x,10,tw,60,30):g.rect(x,10,tw,60);g.fill();g.fillStyle=color;g.fillRect(x+16,34,12,12);g.fillStyle='#f3ece2';g.textAlign='left';g.textBaseline='middle';g.fillText(text,x+36,41)});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(1.8,.45,1);s.position.y=2.3;s.renderOrder=5;return s}
+const warnTex=canvasTex(256,80,(g,W,H)=>{g.fillStyle='#ff5d5d';g.beginPath();g.roundRect?g.roundRect(28,8,200,64,32):g.rect(28,8,200,64);g.fill();g.fillStyle='#fff';g.font=`700 40px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('超載',W/2,42)});
+const G={leg:new THREE.CapsuleGeometry(.085,.26,4,10),shoe:new THREE.BoxGeometry(.17,.08,.25),body:new THREE.CapsuleGeometry(.24,.28,4,14),arm:new THREE.CapsuleGeometry(.065,.28,4,8),hand:new THREE.SphereGeometry(.075,10,8),head:new THREE.SphereGeometry(.36,28,20),eye:new THREE.SphereGeometry(.045,10,8),cap:new THREE.SphereGeometry(.385,28,16,0,Math.PI*2,0,Math.PI*.42),ring:new THREE.RingGeometry(.42,.54,36)};
+const skin=M(0xf3d6bd,{roughness:.6}),eyeMat=new THREE.MeshBasicMaterial({color:0x1b1b1f}),blushMat=new THREE.MeshBasicMaterial({color:0xf2a3a0,transparent:true,opacity:.6}),shoeM=M(0x2a2a2e,{roughness:.6}),blackM=M(0x141416,{roughness:.3,metalness:.4});
+function person(r){
+ const L=r.look,g=new THREE.Group();
+ const shirt=M(L.acc==='blazer'?0x3a3f4d:new THREE.Color(r.color).multiplyScalar(.85),{roughness:.65}),pants=M(0x2b2f3a,{roughness:.75}),hairM=M(L.hair,{roughness:.75});
+ const legs=[-.11,.11].map(x=>{const p=new THREE.Group();p.position.set(x,.46,0);const m=new THREE.Mesh(G.leg,pants);m.position.y=-.21;m.castShadow=true;p.add(m);const sh=new THREE.Mesh(G.shoe,shoeM);sh.position.set(0,-.42,.04);p.add(sh);g.add(p);return p});
+ const body=new THREE.Mesh(G.body,shirt);body.position.y=.8;body.castShadow=true;g.add(body);
+ if(L.acc==='blazer'){const v=box(.2,.3,.05,M(0xf2efe8),0,.92,.21,g,false);box(.06,.22,.03,M(r.color),0,.9,.24,g,false)}
+ const arms=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.31,1.0,0);const m=new THREE.Mesh(G.arm,shirt);m.position.y=-.2;m.castShadow=true;p.add(m);const h=new THREE.Mesh(G.hand,skin);h.position.y=-.4;p.add(h);g.add(p);return p});
+ if(L.acc==='clipboard'){box(.24,.32,.03,M(0x9a7b52),0,-.42,.1,arms[1],false);box(.18,.24,.01,M(0xf5f2ea),0,-.42,.12,arms[1],false)}
+ const hg=new THREE.Group();hg.position.y=1.45;g.add(hg);
+ const head=new THREE.Mesh(G.head,skin);head.castShadow=true;hg.add(head);
+ [-.12,.12].forEach(x=>{const e=new THREE.Mesh(G.eye,eyeMat);e.position.set(x,-.01,.33);e.scale.set(1,1.35,.6);hg.add(e);const b=new THREE.Mesh(G.eye,blushMat);b.position.set(x*1.75,-.1,.3);b.scale.set(1.3,.7,.4);hg.add(b)});
+ const cap=new THREE.Mesh(G.cap,L.style==='ballcap'?M(L.hat,{roughness:.6}):hairM);cap.position.y=.02;cap.rotation.x=-.28;cap.castShadow=true;hg.add(cap);
+ if(L.style==='ballcap'){const b=cyl(.24,.24,.03,M(L.hat),0,.17,.3,hg);b.scale.z=1.25;b.rotation.x=.22;const btn=new THREE.Mesh(G.eye,M(L.hat));btn.position.y=.39;hg.add(btn)}
+ if(L.style==='short'||L.style==='side'){const f=box(.46,.1,.12,hairM,L.style==='side'?.06:0,.25,.28,hg,false);f.rotation.x=-.5;if(L.style==='side')f.rotation.z=-.18}
+ if(L.style==='spiky'){for(let i=0;i<6;i++){const a=i/6*Math.PI*2,c=new THREE.Mesh(new THREE.ConeGeometry(.1,.24,8),hairM);c.position.set(Math.cos(a)*.18,.33,Math.sin(a)*.18-.02);c.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);hg.add(c)}}
+ if(L.style==='long'){const b=cyl(.33,.37,.6,hairM,0,-.16,-.12,hg);b.scale.z=.8;const f=box(.5,.1,.12,hairM,0,.24,.29,hg,false);f.rotation.x=-.5}
+ if(L.style==='bun'){const b=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),hairM);b.position.set(0,.36,-.16);hg.add(b);const f=box(.46,.1,.12,hairM,0,.25,.28,hg,false);f.rotation.x=-.5}
+ if(L.glasses){[-.12,.12].forEach(x=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.085,.016,8,20),blackM);t.position.set(x,-.01,.35);hg.add(t)});box(.07,.016,.016,blackM,0,0,.36,hg,false)}
+ if(L.acc==='headphones'){const band=new THREE.Mesh(new THREE.TorusGeometry(.4,.035,8,24,Math.PI),M(0x222428));band.position.y=.02;hg.add(band);[-1,1].forEach(s=>{const c=cyl(.11,.11,.08,M(0x2d3036),s*.39,0,0,hg);c.rotation.z=Math.PI/2})}
+ const ring=new THREE.Mesh(G.ring,new THREE.MeshBasicMaterial({color:0x5fd39a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;g.add(ring);
+ const lbl=labelSprite(r.name,r.css);g.add(lbl);
+ const warn=new THREE.Sprite(new THREE.SpriteMaterial({map:warnTex,depthWrite:false}));warn.scale.set(.9,.28,1);warn.position.y=2.7;warn.visible=false;g.add(warn);
+ g.scale.setScalar(1.05);scene.add(g);
+ return {g,body,head,hg,legs,arms,ring,lbl,warn}}
+
+/* ---------- 位置 ---------- */
 const SP={
- desk:(r,az)=>({key:'desk-'+r.id,kind:'desk',chain:[V(r.x,az),V(r.x,r.side*4.85)],face:r.side<0?Math.PI:0,sit:true,where:r.zone}),
- visit:(r,az)=>({key:'visit-'+r.id,kind:'visit',chain:[V(r.x,az),V(r.x,r.side*3.7),V(r.x+1.5,r.side*4.6)],face:-Math.PI/2,where:r.zone}),
+ desk:(r,az)=>r.id==='jay'?{key:'desk-jay',kind:'desk',chain:[V(-11.7,az),V(-11.7,3.4),V(-14,6.85)],face:0,sit:true,where:r.zone}:{key:'desk-'+r.id,kind:'desk',chain:[V(r.x,az),V(r.x,r.side*4.85)],face:r.side<0?Math.PI:0,sit:true,where:r.zone},
+ visit:(r,az)=>r.id==='jay'?{key:'visit-jay',kind:'visit',chain:[V(-11.7,az),V(-11.7,3.4),V(-12.7,7.3)],face:-Math.PI/2,where:r.zone}:{key:'visit-'+r.id,kind:'visit',chain:[V(r.x,az),V(r.x,r.side*3.7),V(r.x+1.5,r.side*4.6)],face:-Math.PI/2,where:r.zone},
  seat:(j,az)=>{const sx=meetSeats[j%4],n=j<4;return {key:'seat'+j,kind:'meet',chain:n?[V(9.8,az),V(9.8,-9.7),V(sx,-9.7),V(sx,-8.9)]:[V(9.8,az),V(9.8,-4.3),V(sx,-4.3),V(sx,-5.1)],face:n?0:Math.PI,sit:true,where:'會議室'}},
  pantry:(k,az)=>{const [x,z]=[[7.9,6.1],[10.1,6.1],[7.9,7.9],[10.1,7.9]][k];return {key:'pantry'+k,kind:'break',chain:[V(x,az),V(x,z)],face:Math.atan2(9-x,7-z),where:'茶水間'}},
  sofa:(k,az)=>{const x=[14.2,15.8][k];return {key:'sofa'+k,kind:'break',chain:[V(x,az),V(x,8.45)],face:Math.PI,sit:true,where:'休息區'}},
 };
-const KCHAIN=[V(-11.7,0),V(-11.7,3.4),V(-14,6.85)];
 const occ=new Set();
-const emps=ROLES.map(r=>{const p=person(r.color,r.name,r.css);const spot=SP.desk(r,r.az);const e={r,p,spot,state:'work',path:[],task:null,idle:rnd(0,15),done:0,timer:0,yaw:spot.face,after:null,pending:null,line:null,bob:rnd(0,6),purpose:''};
- const s=spot.chain[spot.chain.length-1];p.g.position.set(s.x,0,s.z);p.g.rotation.y=spot.face;occ.add(spot.key);
- [p.body,p.head].forEach(m=>{m.userData.emp=e});return e});
-const kev=person(0xf3ece2,'Kevin（你）','#ffc46b');kev.g.position.set(-14,-.22,6.85);kev.ring.material.color.set(0xffc46b);
-const clickables=[];emps.forEach(e=>clickables.push(e.p.body,e.p.head));kev.body.userData.kevin=kev.head.userData.kevin=true;clickables.push(kev.body,kev.head);
+const emps=ROLES.map(r=>{const p=person(r);const e={r,p,spot:null,state:'work',path:[],task:null,idle:0,done:0,timer:0,yaw:0,after:null,pending:null,line:null,bob:rnd(0,6),purpose:'',work:{media:0,eng:0,joint:0}};[p.body,p.head].forEach(m=>{m.userData.emp=e});return e});
+const clickables=[];emps.forEach(e=>clickables.push(e.p.body,e.p.head));
+const emp=id=>emps[byId[id].i];
 
 /* ---------- 模擬狀態 ---------- */
-let simMin=560,day=1,speed=3,taskSeq=104,dispatchIn=12,dispatched=0;
-const kpi={mem:3280,memStart:3280,er:5.1,int:0,out:9,rep:92};
-const spark=[];for(let i=0;i<40;i++)spark.push(3280-(40-i)*rnd(2,5));spark[39]=3280;
-const tasks=[],logs=[],pubs=[],packets=[];
-let meeting=null;const fired={};
+let mode='now',simMin=DAY0,day=1,speed=3,taskSeq=101,dispatchIn=20,meeting=null,pair=null;
+const tasks=[],logs=[],marks=[],packets=[],fired={};
+const runs={now:null,sug:null};
+const wclock=()=>(day-1)*(DAY1-DAY0)+(simMin-DAY0);
 function log(msg){logs.unshift({t:simMin,msg});logs.length=Math.min(logs.length,20)}
-function newTask(typeK,topic){const T=TYPES.find(t=>t.k===typeK)||pick(TYPES);return {id:'#C-'+(taskSeq++),type:T.k,topic:topic||pick(TOPICS[T.k]),flow:T.flow,si:0,prog:0,status:'排隊',doneAt:0}}
-function owner(t){return byId[t.flow[Math.min(t.si,t.flow.length-1)][0]]}
-function emp(id){return emps[byId[id].i]}
-/* 開場：辦公室已在運作中 */
-[['短影音','30 秒看懂我的社群策略',2,.45],['社群貼文','你每天用哪個 AI 工具？',2,.7],['粉絲問答','本月讀者提問精選',1,.25],['社群活動','30 天打卡挑戰',0,.55],['留言互動','回覆昨晚貼文留言',0,.35]].forEach(([k,tp,si,pr])=>{const t=newTask(k,tp);t.si=si;t.prog=pr;t.status='進行中';t.dur=dur(t);tasks.push(t);const e=emp(owner(t).id);if(!e.task)e.task=t;else t.status='排隊'});
-{const t=newTask('短影音','幕後：一支影片怎麼做出來');t.si=t.flow.length;t.status='完成';t.doneAt=548;tasks.push(t)}
-log('辦公室開門，6 位 AI 員工就位');
-function dur(t){const base={ce:38,wr:60,ds:52,ed:80,so:22,da:28}[t.flow[t.si][0]];return base*rnd(.75,1.25)}
+function newTask(T,topic){const sug=mode==='sug';
+ const stages=T.flow.map(([w,n,h,sw,sh])=>({who:sug&&sw?sw:w,name:n,dur:(sug&&sh?sh:h)*60*.6*(.85+srnd()*.3),chg:sug&&(sw||sh)?true:false}));
+ return {id:'#'+(taskSeq++),type:T.k,dept:T.dept,topic:topic||spick(T.topics),stages,si:0,prog:0,status:'排隊',wait:0,created:wclock(),doneAt:null}}
+const cur=t=>t.stages[Math.min(t.si,t.stages.length-1)];
+const whoName=w=>w==='pair'?'Kyle 與 Jay':byId[w].name;
+const deskChain=id=>SP.desk(byId[id],0).chain;
+const posOf=id=>deskPos(byId[id]);
+
+function clearWorld(){packets.forEach(p=>{scene.remove(p.line,p.orb);p.line.geometry.dispose()});packets.length=0;emps.forEach(e=>setLine(e,null))}
+function resetSim(m){
+ clearWorld();mode=m;seed=20261128;simMin=DAY0;day=1;taskSeq=101;dispatchIn=25;meeting=null;pair=null;tasks.length=0;logs.length=0;marks.length=0;for(const k in fired)delete fired[k];occ.clear();
+ emps.forEach(e=>{e.spot=SP.desk(e.r,e.r.az);const s=e.spot.chain[e.spot.chain.length-1];e.p.g.position.set(s.x,0,s.z);e.p.g.rotation.y=e.yaw=e.spot.face;e.state='work';e.task=null;e.path=[];e.after=e.pending=null;e.done=0;e.idle=0;e.work={media:0,eng:0,joint:0};occ.add(e.spot.key)});
+ const T=k=>TYPES.find(t=>t.k===k);
+ [['球探報告'],['社群貼文'],['業務提案'],['功能開發'],['模型更新'],['數據文章'],['重大決策']].forEach(([k])=>tasks.push(newTask(T(k))));
+ if(mode==='sug')tasks.push(newTask(AUTO));
+ drawMeet('會議室','空閒中');
+ log(mode==='sug'?'切換到建議分工：同一批任務，從頭再跑一次':'現況分工開始：7 位成員就位')}
 
 /* ---------- 行為 ---------- */
-function setLine(e,pts){if(e.line){scene.remove(e.line);e.line.geometry.dispose();e.line=null}if(pts)e.line=ribbon(pts.map(p=>V(p.x,p.z,.04)),.16,walkLineMat)}
+function setLine(e,pts){if(e.line){scene.remove(e.line);e.line.geometry.dispose();e.line=null}if(pts)e.line=ribbon(pts.map(p=>V(p.x,p.z,.04)),.12,walkLineMat)}
 let follow=null,followPending=false;
 function goTo(e,spot,purpose,after){
- if(occ.has(spot.key)&&spot.kind!=='visit'){if(after)after(false);return false}
+ if(occ.has(spot.key)&&spot.kind!=='visit')return false;
  occ.delete(e.spot.key);occ.add(spot.key);
  const pts=[...e.spot.chain.slice().reverse(),...spot.chain];
  e.path=pts.slice(1).map(p=>p.clone());e.spot=spot;e.state='walk';e.purpose=purpose;e.after=after||null;
  setLine(e,[e.p.g.position.clone(),...e.path]);
- if(followPending)startFollow(e);
- return true}
+ if(followPending)startFollow(e);return true}
 function arrive(e){setLine(e,null);const k=e.spot.kind;e.state=k==='desk'?'work':k;
- if(e.state==='meet'&&!meeting){backToDesk(e);return}
- if(e.after){const a=e.after;e.after=null;a(true)}
+ if(e.state==='meet'&&!meeting&&!(pair&&pair.who.includes(e))){backToDesk(e);return}
+ if(e.after){const a=e.after;e.after=null;a()}
  if(e.pending){const f=e.pending;e.pending=null;f()}}
 function backToDesk(e){goTo(e,SP.desk(e.r,e.r.az),'回到工位')}
-function takeBreak(e){
- const roll=Math.random(),az=e.r.az;
- if(roll<.45){const k=[0,1,2,3].find(k=>!occ.has('pantry'+k));if(k!==undefined){goTo(e,SP.pantry(k,az),'去茶水間',()=>{e.timer=rnd(8,16)});log(`${e.r.name} 去茶水間倒咖啡`);return}}
- if(roll<.65){const k=[0,1].find(k=>!occ.has('sofa'+k));if(k!==undefined){goTo(e,SP.sofa(k,az),'去休息區',()=>{e.timer=rnd(8,14)});return}}
- const o=pick(emps.filter(x=>x!==e&&x.state==='work'));if(o){goTo(e,SP.visit(o.r,az),'找 '+o.r.name+' 討論',()=>{e.timer=rnd(5,10)});e.visitWith=o.r.name;log(`${e.r.name} 去找 ${o.r.name} 討論`)}}
-function sendPacket(fromChain,toChain,done){
- const pts=[...fromChain.slice().reverse(),...toChain].map(p=>V(p.x,p.z,.05));
- const line=ribbon(pts,.26,taskLineMat);
- const orb=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false}));orb.scale.set(1.1,1.1,1);scene.add(orb);
+function takeBreak(e){const az=e.r.az,roll=Math.random();
+ if(roll<.5){const k=[0,1,2,3].find(k=>!occ.has('pantry'+k));if(k!==undefined){goTo(e,SP.pantry(k,az),'去茶水間',()=>{e.timer=rnd(8,15)});return}}
+ if(roll<.7){const k=[0,1].find(k=>!occ.has('sofa'+k));if(k!==undefined){goTo(e,SP.sofa(k,az),'去休息區',()=>{e.timer=rnd(8,12)});return}}
+ const o=pick(emps.filter(x=>x!==e&&x.state==='work'));if(o){goTo(e,SP.visit(o.r,az),'找 '+o.r.name+' 討論',()=>{e.timer=rnd(5,10)});e.visitWith=o.r.name}}
+function sendPacket(fromId,toId,dept,done){
+ const pts=[...deskChain(fromId).slice().reverse(),...deskChain(toId)].map(p=>V(p.x,p.z,.05));
+ const line=ribbon(pts,.24,deptMat[dept]);
+ const orb=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:DEPT[dept].hex,blending:THREE.AdditiveBlending,depthWrite:false}));orb.scale.set(1.1,1.1,1);scene.add(orb);
  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1]));
  packets.push({pts,cum,len:cum[cum.length-1],d:0,line,orb,done})}
-const deskChain=id=>id==='kevin'?KCHAIN:SP.desk(byId[id],0).chain;
-function finishStage(e){
- const t=e.task;e.task=null;e.done++;const [cur,stage]=t.flow[t.si];t.prog=0;
- if(stage==='發佈')publish(t);
- if(t.type==='留言互動'&&cur==='so'){const n=rint(18,46);kpi.int+=n;kpi.rep=Math.min(99,kpi.rep+rnd(.5,1.5));log(`小社 回覆了 ${n} 則留言`)}
- t.si++;
- if(t.si>=t.flow.length){t.status='完成';t.doneAt=simMin;const reach=rnd(1.2,6.5).toFixed(1);log(`數數 回報「${t.topic}」：觸及 ${reach}K，互動率 ${kpi.er.toFixed(1)}%`);pulse(byId.da.x,byId.da.side*6,0x3fd0d4);return}
- const nx=t.flow[t.si][0];
- if(nx===cur){t.status='排隊';return}
+function advance(t,fromId){
+ t.si++;t.prog=0;t.wait=0;
+ if(t.si>=t.stages.length){t.status='完成';t.doneAt=wclock();const [x,z]=posOf(fromId==='pair'?'kyle':fromId);pulse(x,z,DEPT[t.dept].hex);marks.push({m:simMin,c:DEPT[t.dept].css,label:t.type+'「'+t.topic+'」'});log(`完成 ${t.type}「${t.topic}」，交付花了 ${fmtH(t.doneAt-t.created)}`);return}
+ const nx=cur(t).who,from=fromId==='pair'?'kyle':fromId;
+ if(nx===fromId){t.status='排隊';return}
  t.status='交接中';
- sendPacket(deskChain(cur),deskChain(nx),()=>{t.status='排隊';pulse(byId[nx].x,byId[nx].side*6,byId[nx].color)});
- log(`${e.r.name} 完成${stage}，交給 ${byId[nx].name}`)}
-function publish(t){
- const g=rint(25,140),n=rint(60,320);kpi.mem+=g;kpi.int+=n;kpi.out++;kpi.er=Math.max(SAMPLE_ER[0],Math.min(SAMPLE_ER[1],kpi.er+rnd(-.3,.45)));
- pubs.push({m:simMin,c:t.type==='短影音'||t.type==='直播'?'#ff5d73':t.type==='社群活動'?'#c77dff':'#5fd39a',label:t.type+'「'+t.topic+'」'});
- log(`小社 發佈${t.type}「${t.topic}」，新成員 +${g}`);pulse(byId.so.x,byId.so.side*6,0x5fd39a)}
+ const targets=nx==='pair'?['kyle','jay']:[nx];
+ targets.forEach((to,i)=>{if(to===from){if(i===0)t.status='排隊';return}sendPacket(from,to,t.dept,()=>{if(i===0||targets[0]===from){t.status='排隊';const [x,z]=posOf(to);pulse(x,z,DEPT[t.dept].hex)}})});
+ log(`${whoName(fromId)} 完成${t.stages[t.si-1].name}，交給 ${whoName(nx)}`)}
+function finishStage(e){const t=e.task;e.task=null;e.done++;advance(t,e.r.id)}
 function dispatch(){
- const open=tasks.filter(t=>t.status!=='完成').length;if(open>=7)return;
- const t=newTask(pick(TYPES).k);t.status='交接中';tasks.push(t);dispatched++;
- const first=t.flow[0][0];
- sendPacket(KCHAIN,deskChain(first),()=>{t.status='排隊';pulse(byId[first].x,byId[first].side*6,byId[first].color)});
- log(`Kevin 交辦新任務：${t.type}「${t.topic}」`);pulse(-14,7,0xffc46b)}
-function startMeeting(ev){
- const who=ev.who==='all'?emps:ev.who.map(emp);
- meeting={ev,end:ev.m+ev.dur,who};drawMeet(ev.name+'進行中',fmtT(ev.m)+' – '+fmtT(ev.m+ev.dur)+' · '+who.length+' 人');
- log(`會議室：${ev.name}開始（${who.length} 人）`);
- who.forEach((e,j)=>{const call=()=>goTo(e,SP.seat(j,e.r.az),'前往'+ev.name);if(e.state==='walk')e.pending=call;else call()})}
-function endMeeting(){const m=meeting;meeting=null;drawMeet('會議室','空閒中');log(`${m.ev.name}結束，大家回到工位`);
- m.who.forEach(e=>{e.pending=null;if(e.state==='meet')backToDesk(e)})}
+ const pool=[];TYPES.forEach(T=>{for(let i=0;i<T.w;i++)pool.push(T)});const T=spick(pool);
+ const t=newTask(T);tasks.push(t);
+ const boss=T.dept==='eng'?'jay':'kyle',first=t.stages[0].who==='pair'?'kyle':t.stages[0].who;
+ if(first===boss)t.status='排隊';else{t.status='交接中';sendPacket(boss,first,T.dept,()=>{t.status='排隊'})}
+ log(`${byId[boss].name} 開出新任務：${T.k}「${t.topic}」`);const [x,z]=posOf(boss);pulse(x,z,DEPT[T.dept].hex)}
+function startMeeting(){
+ meeting={end:simMin+20,who:emps};drawMeet('晨會進行中','09:30 – 09:50 · 7 人');log('會議室：晨會開始（7 人）');
+ emps.forEach((e,j)=>{const call=()=>goTo(e,SP.seat(j,e.r.az),'前往晨會');if(e.state==='walk')e.pending=call;else call()})}
+function endMeeting(){const m=meeting;meeting=null;drawMeet('會議室','空閒中');log('晨會結束，大家回到工位');m.who.forEach(e=>{e.pending=null;if(e.state==='meet'&&!(pair&&pair.who.includes(e)))backToDesk(e)})}
+function tickPair(){
+ if(pair){if(simMin>=pair.end&&pair.who.every(e=>e.state==='meet')){const t=pair.t,who=pair.who;pair=null;drawMeet('會議室','空閒中');log(`合夥決策完成：「${t.topic}」`);advance(t,'pair');who.forEach(backToDesk)}return}
+ if(meeting)return;
+ const t=tasks.find(t=>t.status==='排隊'&&cur(t).who==='pair');if(!t)return;
+ const k=emp('kyle'),j=emp('jay');const free=e=>e.state==='work'&&(!e.task||t.wait>120);
+ if(free(k)&&free(j)){t.status='進行中';pair={t,end:simMin+cur(t).dur,who:[k,j]};drawMeet('合夥決策',t.topic);log(`Kyle 與 Jay 進會議室決定「${t.topic}」`);marks.push({m:simMin,c:DEPT.joint.css,label:'合夥決策「'+t.topic+'」'});
+  [k,j].forEach((e,i)=>goTo(e,SP.seat(i?4:0,e.r.az),'前往合夥決策'))}}
 function tickEmp(e,dm){
  if(e.state==='work'){
-  if(!e.task){const t=tasks.find(t=>t.status==='排隊'&&t.flow[t.si][0]===e.r.id);
-   if(t){e.task=t;t.status='進行中';t.dur=dur(t);e.idle=0}
-   else{e.idle+=dm;if(e.idle>18&&Math.random()<dm*.05){e.idle=0;takeBreak(e)}}}
-  else{e.task.prog+=dm/e.task.dur;if(e.task.prog>=1)finishStage(e);else if(Math.random()<dm*.0025)takeBreak(e)}
- }else if(e.state==='break'||e.state==='visit'){e.timer-=dm;if(e.timer<=0)backToDesk(e)}}
+  if(!e.task){const list=tasks.filter(t=>t.status==='排隊'&&cur(t).who===e.r.id).sort((a,b)=>b.wait-a.wait);const t=list[0];
+   if(t){e.task=t;t.status='進行中';t.wait=0;e.idle=0}
+   else{e.idle+=dm;if(e.idle>25&&Math.random()<dm*.04){e.idle=0;takeBreak(e)}}}
+  if(e.task){e.task.prog+=dm/cur(e.task).dur;e.work[e.task.dept]+=dm;if(e.task.prog>=1)finishStage(e);else if(Math.random()<dm*.0015)takeBreak(e)}
+ }else if(e.state==='break'||e.state==='visit'){e.timer-=dm;if(e.timer<=0)backToDesk(e)}
+ else if(e.state==='meet'&&pair&&pair.who.includes(e))e.work.joint+=dm}
 function moveEmp(e,dt,now){
- const P=e.p.g.position;
+ const P=e.p.g.position,p=e.p;
  if(e.state==='walk'){let step=(1.5+speed*.6)*dt;
   while(step>0&&e.path.length){const t=e.path[0],dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz);if(d>1e-4)e.yaw=Math.atan2(dx,dz);if(d<=step){P.x=t.x;P.z=t.z;e.path.shift();step-=d}else{P.x+=dx/d*step;P.z+=dz/d*step;step=0}}
-  P.y=Math.abs(Math.sin(now*.012+e.bob))*.07;if(!e.path.length)arrive(e)}
- else{e.yaw=e.spot.face;const sit=e.spot.sit?-.22:0;P.y+=(sit-P.y)*.2;if(e.state==='work'&&e.task)e.p.head.position.y=1.37+Math.sin(now*.02+e.bob)*.015}
- let dy=e.yaw-e.p.g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));e.p.g.rotation.y+=dy*Math.min(1,dt*10);
- e.p.ring.material.color.set(stColor(e))}
-const ST={work:['工作中','work','#5fd39a'],idle:['待命','idle','#8a93a6'],walk:['移動中','walk','#ff9a3d'],meet:['開會中','meet','#b38cff'],break:['休息中','break','#8a93a6'],visit:['討論中','visit','#3fd0d4']};
+  const ph=now*.011*(1+speed*.08)+e.bob,s=Math.sin(ph);P.y=Math.abs(Math.cos(ph))*.05;
+  p.legs[0].rotation.x=s*.6;p.legs[1].rotation.x=-s*.6;p.arms[0].rotation.x=-s*.5;p.arms[1].rotation.x=s*.5;p.hg.rotation.x=0;
+  if(!e.path.length)arrive(e)}
+ else{e.yaw=e.spot.face;const sit=!!e.spot.sit;P.y+=((sit?.03:0)-P.y)*.2;
+  const lx=sit?-1.45:0;p.legs.forEach(l=>l.rotation.x+=(lx-l.rotation.x)*.2);
+  const typing=e.state==='work'&&e.task;
+  const ax=typing?-1.05+Math.sin(now*.03+e.bob)*.07:(e.state==='meet'?-.5:-.08+Math.sin(now*.002+e.bob)*.05);
+  p.arms[0].rotation.x+=(ax-p.arms[0].rotation.x)*.2;p.arms[1].rotation.x+=((typing?-1.05-Math.sin(now*.03+e.bob)*.07:ax)-p.arms[1].rotation.x)*.2;
+  p.hg.rotation.x=typing?.12+Math.sin(now*.004+e.bob)*.03:0}
+ let dy=e.yaw-p.g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));p.g.rotation.y+=dy*Math.min(1,dt*10);
+ p.ring.material.color.set(stColor(e))}
+const ST={work:['工作中','work','#5fd39a'],idle:['有空','idle','#8a93a6'],walk:['移動中','walk','#ff9a3d'],meet:['開會中','meet','#c792ff'],break:['休息中','break','#8a93a6'],visit:['討論中','visit','#3fd0d4']};
 const stKey=e=>e.state==='work'&&!e.task?'idle':e.state;
 const stLabel=e=>e.state==='walk'?e.purpose:ST[stKey(e)][0];
 const stColor=e=>ST[stKey(e)][2];
 
+/* ---------- 負載與指標 ---------- */
+function loadOf(id){const by={media:0,eng:0,joint:0};let n=0;
+ tasks.forEach(t=>{if(t.status==='完成')return;const s=cur(t);if(s.who===id||(s.who==='pair'&&(id==='kyle'||id==='jay'))){const rem=s.dur*(t.status==='進行中'?1-t.prog:1);by[t.dept]+=rem;n++}});
+ const tot=by.media+by.eng+by.joint;return {by,tot,pct:tot/CAP*100,n}}
+function waitFor(id){return tasks.filter(t=>t.status==='排隊'&&(cur(t).who===id||(cur(t).who==='pair'&&(id==='kyle'||id==='jay')))).reduce((a,t)=>a+t.wait,0)}
+function metrics(){const done=tasks.filter(t=>t.status==='完成'&&t.type!==AUTO.k);const lead=done.length?done.reduce((a,t)=>a+(t.doneAt-t.created),0)/done.length:null;
+ const stuck=tasks.filter(t=>t.status==='排隊'&&t.wait>60).length;
+ let neck=null,nw=0;ROLES.forEach(r=>{const w=waitFor(r.id);if(w>nw){nw=w;neck=r}});
+ let hot=null,hp=-1;ROLES.forEach(r=>{const l=loadOf(r.id).pct;if(l>hp){hp=l;hot=r}});
+ return {done:done.length,lead,stuck,neck:nw>30?neck:null,hot,hp,elapsed:wclock()}}
+
 /* ---------- 介面 ---------- */
-const teamEl=$('#team');const rows=emps.map(e=>{const b=document.createElement('button');b.className='mem';b.innerHTML=`<i class="dot" style="background:${e.r.css}"></i><span class="nm"><b>${e.r.name}</b><small>${e.r.title}</small></span><span class="sx"></span><span class="mini"><i style="background:${e.r.css}"></i></span>`;b.onclick=()=>openCard(e,true);teamEl.appendChild(b);return {sx:b.querySelector('.sx'),bar:b.querySelector('.mini i')}});
-function taskStatus(t){const o=owner(t),e=emp(o.id),stage=t.flow[Math.min(t.si,t.flow.length-1)][1];
- if(t.status==='完成')return ['已完成','',''];if(t.status==='交接中')return ['交接給 '+o.name,'hand'];if(t.status==='排隊')return ['等待 '+o.name,'wait'];
- if(e.state==='work')return [stage+'中 · '+o.name,'run'];return ['暫停 · '+o.name+'（'+stLabel(e).replace('前往','')+'）','pause']}
+const teamEl=$('#team');const rows=emps.map(e=>{const b=document.createElement('button');b.className='mem';
+ b.innerHTML=`<i class="dot" style="background:${e.r.css}"></i><span class="nm"><b>${e.r.name}</b><small>${e.r.title}</small></span><span class="sx"></span><span class="load"><span class="lb"><i class="m" style="background:var(--media)"></i><i class="g" style="background:var(--eng)"></i><i class="j" style="background:var(--joint)"></i></span><span class="lv"></span></span>`;
+ b.onclick=()=>openCard(e,true);teamEl.appendChild(b);return {sx:b.querySelector('.sx'),m:b.querySelector('.m'),g:b.querySelector('.g'),j:b.querySelector('.j'),lv:b.querySelector('.lv')}});
+function taskStatus(t){const s=cur(t);
+ if(t.status==='完成')return ['已完成，花 '+fmtH(t.doneAt-t.created),''];
+ if(t.status==='交接中')return ['交接給 '+whoName(s.who),'hand'];
+ if(t.status==='排隊'){const w=t.wait>=30?' '+fmtH(t.wait):'';return [(s.who==='pair'?'等兩人開會':'等 '+whoName(s.who))+w,t.wait>60?'stuck':'wait']}
+ if(s.who==='pair')return ['合夥決策中','run'];
+ const e=emp(s.who);if(e.state==='work')return [s.name+'中 · '+e.r.name,'run'];return ['暫停 · '+e.r.name+'（'+stLabel(e).replace('前往','')+'）','pause']}
 function renderTasks(){
- const list=tasks.filter(t=>t.status!=='完成').concat(tasks.filter(t=>t.status==='完成').slice(-2));
- $('#taskCount').textContent=`進行中 ${tasks.filter(t=>t.status!=='完成').length} · 今日完成 ${tasks.filter(t=>t.status==='完成'&&t.doneAt>=DAY0).length}`;
- $('#taskList').innerHTML=list.map(t=>{const [s,c]=taskStatus(t),o=owner(t),pct=t.status==='完成'?100:Math.round((t.si+t.prog)/t.flow.length*100);
-  return `<div class="task${t.status==='完成'?' done':''}"><div class="trow"><span class="code">${esc(t.id)}</span><span class="tag">${esc(t.type)}</span><span class="st ${c}">${esc(s)}</span></div><div class="ttl">${esc(t.topic)}</div><div class="flow">${t.flow.map(([r,n],i)=>`<i class="${i<t.si?'ok':i===t.si?'cur':''}" style="--c:${byId[r].css}">${esc(n)}</i>`).join('')}</div><div class="bar"><i style="width:${pct}%;background:${o.css}"></i></div></div>`}).join('')}
-function renderTeam(){let w=0;emps.forEach((e,i)=>{const k=stKey(e);rows[i].sx.textContent=stLabel(e);rows[i].sx.className='sx s-'+ST[k][1];rows[i].bar.style.width=(e.task?Math.round(e.task.prog*100):0)+'%';if(k==='work')w++});$('#teamSum').textContent=`${w} 人工作中`}
-function renderKpi(){$('#kMem').textContent=fmtN(kpi.mem);$('#kMemD').textContent='+'+fmtN(kpi.mem-kpi.memStart)+' 今日';$('#kEr').textContent=kpi.er.toFixed(1)+'%';$('#kInt').textContent=fmtN(kpi.int);$('#kOut').textContent=kpi.out+' 篇';$('#kRep').textContent=Math.round(kpi.rep)+'%';
- const s=$('#spark'),W=s.clientWidth||260,H=46,mn=Math.min(...spark),mx=Math.max(...spark),rg=Math.max(1,mx-mn);
- const p=spark.map((v,i)=>[i/(spark.length-1)*W,H-4-(v-mn)/rg*(H-10)]);
- s.innerHTML=`<path d="M${p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}L${W} ${H}L0 ${H}Z" fill="rgba(95,211,154,.12)"/><path d="M${p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}" fill="none" stroke="#5fd39a" stroke-width="2"/><circle cx="${p[p.length-1][0]-3}" cy="${p[p.length-1][1]}" r="3.5" fill="#5fd39a"/>`}
+ const open=tasks.filter(t=>t.status!=='完成').sort((a,b)=>(b.status==='排隊'?b.wait:0)-(a.status==='排隊'?a.wait:0));
+ const done=tasks.filter(t=>t.status==='完成').slice(-3).reverse();
+ $('#taskCount').textContent=`進行中 ${open.length} · 已完成 ${tasks.length-open.length}`;
+ $('#taskList').innerHTML=open.concat(done).map(t=>{const [s,c]=taskStatus(t),pct=t.status==='完成'?100:Math.round((t.si+t.prog)/t.stages.length*100),d=DEPT[t.dept].css;
+  return `<div class="task${t.status==='完成'?' done':''}${c==='stuck'?' stuck':''}" style="--d:${d}"><div class="trow"><span class="code">${esc(t.id)}</span><span class="tag">${esc(t.type)}</span><span class="st ${c}">${esc(s)}</span></div><div class="ttl">${esc(t.topic)}</div><div class="flow">${t.stages.map((st,i)=>`<i class="${i<t.si?'ok':i===t.si&&t.status!=='完成'?'cur':''}${st.chg?' chg':''}" style="--c:${st.who==='pair'?DEPT.joint.css:byId[st.who].css}">${esc(st.name+'・'+(st.who==='pair'?'兩人':byId[st.who].name))}</i>`).join('')}</div><div class="bar"><i style="width:${pct}%;background:${d}"></i></div></div>`}).join('')}
+function renderTeam(){emps.forEach((e,i)=>{const k=stKey(e),L=loadOf(e.r.id),R=rows[i],sc=Math.max(100,L.pct);
+ R.sx.textContent=stLabel(e);R.sx.className='sx s-'+ST[k][1];
+ R.m.style.width=(L.by.media/CAP*100/sc*100)+'%';R.g.style.width=(L.by.eng/CAP*100/sc*100)+'%';R.j.style.width=(L.by.joint/CAP*100/sc*100)+'%';
+ R.lv.textContent=Math.round(L.pct)+'% · '+fmtH(L.tot);R.lv.className='lv'+(L.pct>100?' hot':L.pct>70?' warm':'');
+ e.p.warn.visible=L.pct>100})}
+function renderKpi(){const m=metrics();runs[mode]=m;
+ $('#modeName').textContent=mode==='sug'?'建議分工':'現況分工';
+ $('#kDone').textContent=m.done;$('#kLead').textContent=m.lead==null?'–':fmtH(m.lead);
+ $('#kStuck').textContent=m.stuck;$('#kStuck').className=m.stuck>2?'bad':'';
+ $('#kNeck').textContent=m.neck?m.neck.name:'無';$('#kNeck').className=m.neck?'bad':'';
+ const a=runs.now,b=runs.sug;
+ if(!a||!b){$('#cmp').innerHTML=`<p class="tip2">先讓「現況分工」跑一陣子，再按上方的「建議分工」。兩邊會用同一批任務各跑一次，這裡就會並排比較。</p>`;$('#cmpNote').textContent='';return}
+ const row=(n,x,y,better,f)=>{const gx=better==='low'?x<y:x>y,gy=better==='low'?y<x:y>x;return `<tr><td>${n}</td><td class="${gx?'good':''}">${f(x)}</td><td class="${gy?'good':''}">${f(y)}</td></tr>`};
+ const id=v=>v==null?'–':v,h=v=>v==null?'–':fmtH(v),pc=v=>Math.round(v)+'%';
+ $('#cmpNote').textContent='各跑了 '+fmtH(a.elapsed)+' / '+fmtH(b.elapsed);
+ $('#cmp').innerHTML=`<table class="cmp"><thead><tr><th></th><th>現況</th><th>建議</th></tr></thead><tbody>${row('完成任務',a.done,b.done,'high',id)}${row('平均交付',a.lead??99999,b.lead??99999,'low',v=>v===99999?'–':fmtH(v))}${row('卡關中',a.stuck,b.stuck,'low',id)}${row('最高負載',a.hp,b.hp,'low',pc)}<tr><td>最大瓶頸</td><td>${a.neck?a.neck.name:'無'}</td><td>${b.neck?b.neck.name:'無'}</td></tr></tbody></table><p class="tip2">跑的時間越接近，比較越公平。綠色代表比較好的一邊。</p>`}
 const pc=m=>((m-DAY0)/(DAY1-DAY0)*100).toFixed(2)+'%';
 function renderTimeline(){
- $('#clock').textContent=fmtT(simMin);$('#day').textContent=`第 ${day} 天 · ${simMin<720?'上午':simMin<1080?'下午':'晚上'}`;
+ $('#clock').textContent=fmtT(simMin);$('#day').textContent=`第 ${day} 天 · ${mode==='sug'?'建議分工':'現況分工'}`;
  $('#head').style.left=pc(simMin);$('#past').style.width=pc(simMin);
  let h='';for(let m=DAY0;m<=DAY1;m+=60)h+=`<span class="tick" style="left:${pc(m)}">${fmtT(m).slice(0,2)}</span>`;
- EVENTS.forEach(ev=>{h+=`<span class="evb" style="left:${pc(ev.m)};width:calc(${pc(ev.m+ev.dur)} - ${pc(ev.m)})"></span><span class="ev" style="left:${pc(ev.m+ev.dur/2)}">${ev.name}</span>`});
- pubs.forEach(p=>{h+=`<span class="pub" title="${esc(fmtT(p.m)+' '+p.label)}" style="left:${pc(p.m)};background:${p.c}"></span>`});
+ h+=`<span class="evb" style="left:${pc(570)};width:calc(${pc(590)} - ${pc(570)})"></span><span class="ev" style="left:${pc(580)}">晨會</span>`;
+ marks.forEach(p=>{h+=`<span class="pub" title="${esc(fmtT(p.m)+' '+p.label)}" style="left:${pc(p.m)};background:${p.c}"></span>`});
  $('#marks').innerHTML=h;
  $('#log').innerHTML=logs.slice(0,4).map(l=>`<div><time>${fmtT(l.t)}</time>${esc(l.msg)}</div>`).join('')}
 let cardTarget=null;
-function openCard(e,focus){cardTarget=e;$('#card').classList.add('show');renderCard();if(focus&&e!=='kevin'){startFollow(e)}}
-function renderCard(){const c=$('#card');if(!cardTarget)return;
- if(cardTarget==='kevin'){c.innerHTML=`<h3>Kevin（你）</h3><div class="role" style="color:#ffc46b">創辦人 · 執行長</div><dl><dt>位置</dt><dd>創辦人室</dd><dt>負責</dt><dd>定方向、交辦任務、審核成果</dd><dt>今日交辦</dt><dd>${dispatched} 件任務</dd><dt>團隊</dt><dd>${emps.filter(e=>stKey(e)==='work').length} / 6 人工作中</dd></dl><div class="acts"><button class="btn" data-a="close">關閉</button></div>`;return}
- const e=cardTarget,t=e.task,q=tasks.filter(x=>x.status==='排隊'&&x.flow[x.si][0]===e.r.id).length,where=e.state==='walk'?'走動中':e.spot.where;
- c.innerHTML=`<h3>${e.r.name}</h3><div class="role" style="color:${e.r.css}">${e.r.title} · ${e.r.zone}</div><dl><dt>狀態</dt><dd style="color:${stColor(e)}">${esc(stLabel(e))}${e.state==='visit'&&e.visitWith?'（'+e.visitWith+'）':''}</dd><dt>位置</dt><dd>${esc(where)}</dd><dt>目前任務</dt><dd>${t?esc(t.flow[t.si][1]+'：'+t.topic)+`<div class="bar" style="margin-top:5px"><i style="width:${Math.round(t.prog*100)}%;background:${e.r.css}"></i></div>`:'沒有，等待下一件'}</dd><dt>排隊中</dt><dd>${q} 件</dd><dt>今日完成</dt><dd>${e.done} 個階段</dd><dt>專長</dt><dd>${e.r.duty}</dd></dl><div class="acts"><button class="btn${follow===e?' on':''}" data-a="follow">${follow===e?'停止跟拍':'跟拍 '+e.r.name}</button><button class="btn" data-a="close">關閉</button></div>`}
-function cardAct(ev){const a=ev.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='close'){cardTarget=null;$('#card').classList.remove('show')}else if(a.dataset.a==='follow'){follow===cardTarget?stopFollow():startFollow(cardTarget);renderCard()}}
+function openCard(e,focus){cardTarget=e;$('#card').classList.add('show');renderCard();if(focus)startFollow(e)}
+function renderCard(){const c=$('#card');if(!cardTarget)return;const e=cardTarget,t=e.task,L=loadOf(e.r.id);
+ const q=tasks.filter(x=>x.status==='排隊'&&(cur(x).who===e.r.id||(cur(x).who==='pair'&&(e.r.id==='kyle'||e.r.id==='jay'))));
+ const W=e.work,wt=W.media+W.eng+W.joint||1;
+ c.innerHTML=`<h3>${e.r.name}</h3><div class="role" style="color:${e.r.css}">${e.r.title} · ${e.r.zone}</div>
+ <dl><dt>狀態</dt><dd style="color:${stColor(e)}">${esc(stLabel(e))}${e.state==='visit'&&e.visitWith?'（'+esc(e.visitWith)+'）':''}</dd>
+ <dt>負載</dt><dd style="color:${L.pct>100?'var(--bad)':L.pct>70?'var(--warn)':'var(--ink)'}">${Math.round(L.pct)}%，待辦 ${fmtH(L.tot)}</dd>
+ <dt>目前</dt><dd>${t?esc(cur(t).name+'：'+t.topic)+`<div class="bar" style="margin-top:5px"><i style="width:${Math.round(t.prog*100)}%;background:${DEPT[t.dept].css}"></i></div>`:'沒有，等下一件'}</dd>
+ <dt>排隊中</dt><dd>${q.length?q.map(x=>esc(x.type+'「'+x.topic+'」')+(x.wait>=30?' <span style="color:var(--bad)">等 '+fmtH(x.wait)+'</span>':'')).join('<br>'):'無'}</dd>
+ <dt>時間花在</dt><dd><div class="load"><span class="lb" style="height:8px"><i style="width:${W.media/wt*100}%;background:var(--media)"></i><i style="width:${W.eng/wt*100}%;background:var(--eng)"></i><i style="width:${W.joint/wt*100}%;background:var(--joint)"></i></span></div><small style="color:var(--dim)">媒體／業務 ${fmtH(W.media)} · 工程 ${fmtH(W.eng)} · 合夥 ${fmtH(W.joint)}</small></dd>
+ <dt>負責</dt><dd>${e.r.duty}</dd></dl>
+ <div class="adv"><b style="color:var(--ok)">${mode==='sug'?'已套用的建議':'建議調整'}</b><br>${ADVICE[e.r.id]}</div>
+ <div class="acts"><button class="btn${follow===e?' on':''}" data-a="follow">${follow===e?'停止跟拍':'跟拍 '+e.r.name}</button><button class="btn" data-a="close">關閉</button></div>`}
+function cardAct(ev){const a=ev.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='close'){cardTarget=null;$('#card').classList.remove('show')}else{follow===cardTarget?stopFollow():startFollow(cardTarget);renderCard()}}
 $('#card').addEventListener('pointerdown',ev=>{if(ev.button===0)cardAct(ev)});$('#card').addEventListener('click',ev=>{if(ev.detail===0)cardAct(ev)});
 const fb=$('#followBtn');
 function startFollow(e){follow=e;followPending=false;fb.classList.add('on');fb.textContent='停止跟拍（'+e.r.name+'）'}
 function stopFollow(){follow=null;followPending=false;fb.classList.remove('on');fb.textContent='跟拍'}
 fb.onclick=()=>{if(follow||followPending)return stopFollow();const w=emps.find(e=>e.state==='walk');if(w)startFollow(w);else{followPending=true;fb.classList.add('on');fb.textContent='等待下一位起身…'}};
 document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{if(b.dataset.m===mode)return;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));resetSim(b.dataset.m);uiAcc=1});
 $('#mTask').onclick=()=>{$('#left').classList.toggle('open');$('#right').classList.remove('open')};
 $('#mTeam').onclick=()=>{$('#right').classList.toggle('open');$('#left').classList.remove('open')};
 let isDay=false;
@@ -513,45 +592,48 @@ function setMode(d){isDay=d;const bg=d?0xb9d3e8:0x0a0e16;scene.background.set(bg
  hemi.intensity=d?.95:.32;hemi.color.set(d?0xe4f0ff:0x7d8fd6);hemi.groundColor.set(d?0x6b5a45:0x1c140c);
  sun.color.set(d?0xfff1dc:0x9fb2ff);sun.intensity=d?1.6:.45;lamps.forEach(l=>l.intensity=d?.25:l.userData.base);
  paneMat.map=d?dayTex:nightTex;paneMat.needsUpdate=true;cityPts.visible=!d;buildingMat.color.set(d?0x9aa6b6:0x121722);groundMat.color.set(d?0x8e9b86:0x0b0f16);
- renderer.toneMappingExposure=d?.95:1.1;[walkLineMat,taskLineMat].forEach(m=>{m.blending=d?THREE.NormalBlending:THREE.AdditiveBlending;m.needsUpdate=true});$('#dayBtn').textContent=d?'切換夜晚':'切換白天'}
+ renderer.toneMappingExposure=d?.95:1.1;[walkLineMat,...Object.values(deptMat)].forEach(m=>{m.blending=d?THREE.NormalBlending:THREE.AdditiveBlending;m.needsUpdate=true});$('#dayBtn').textContent=d?'夜晚':'白天'}
 $('#dayBtn').onclick=()=>setMode(!isDay);
 
 /* 滑過與點擊 */
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let hovered=null,downAt=null;const tip=$('#tip');
 function hit(ev,list){const r=renderer.domElement.getBoundingClientRect();ptr.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);return ray.intersectObjects(list,false)[0]}
 function setHover(info){if(hovered===info)return;if(hovered){hovered.topMat.emissive.set(0);const rg=rugs[hovered.key];if(rg)rg.material.emissive.set(0)}hovered=info;if(info){info.topMat.emissive.set(info.color).multiplyScalar(.45);const rg=rugs[info.key];if(rg)rg.material.emissive.set(info.color).multiplyScalar(.12)}}
-renderer.domElement.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse')return;const pe=hit(ev,clickables);if(pe){renderer.domElement.style.cursor='pointer';setHover(null);const e=pe.object.userData.emp;tip.style.display='block';tip.textContent=e?`${e.r.name} · ${e.r.title} · ${stLabel(e)}`:'Kevin（你）· 創辦人';tip.style.left=ev.clientX+14+'px';tip.style.top=ev.clientY+12+'px';return}
+function showTip(ev,txt){tip.style.display='block';tip.textContent=txt;tip.style.left=ev.clientX+14+'px';tip.style.top=ev.clientY+12+'px'}
+renderer.domElement.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse')return;const pe=hit(ev,clickables);
+ if(pe){renderer.domElement.style.cursor='pointer';setHover(null);const e=pe.object.userData.emp;showTip(ev,`${e.r.name} · ${e.r.title} · ${stLabel(e)} · 負載 ${Math.round(loadOf(e.r.id).pct)}%`);return}
  const h=hit(ev,hoverables);renderer.domElement.style.cursor=h?'pointer':'';setHover(h?h.object.userData.hover:null);
- if(h){const i=h.object.userData.hover,e=emps.find(x=>x.r.id===i.key);tip.style.display='block';tip.textContent=i.zone+' · '+i.label+(e?' · '+(e.state==='work'||e.state==='walk'&&e.spot.kind==='desk'?stLabel(e):'人不在座位（'+stLabel(e)+'）'):'');tip.style.left=ev.clientX+14+'px';tip.style.top=ev.clientY+12+'px'}else tip.style.display='none'});
+ if(h){const i=h.object.userData.hover,e=byId[i.key]&&emp(i.key);showTip(ev,i.zone+' · '+i.label+(e?(e.state==='work'?' · '+stLabel(e):' · 人不在座位（'+stLabel(e)+'）')+' · 負載 '+Math.round(loadOf(e.r.id).pct)+'%':''))}else tip.style.display='none'});
 renderer.domElement.addEventListener('pointerdown',ev=>{downAt=[ev.clientX,ev.clientY]});
 renderer.domElement.addEventListener('pointerup',ev=>{if(!downAt||Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1])>6||ev.button!==0)return;const h=hit(ev,clickables);
- if(h){openCard(h.object.userData.kevin?'kevin':h.object.userData.emp,false)}else{const d=hit(ev,hoverables);if(d){const e=emps.find(x=>x.r.id===d.object.userData.hover.key);if(e)openCard(e,false)}}});
+ if(h)openCard(h.object.userData.emp,false);else{const d=hit(ev,hoverables);if(d&&byId[d.object.userData.hover.key])openCard(emp(d.object.userData.hover.key),false)}});
 renderer.domElement.addEventListener('pointerleave',()=>{tip.style.display='none';setHover(null)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-setTimeout(()=>{$('#hint').style.opacity=0},9000);
+setTimeout(()=>{$('#hint').style.opacity=0},10000);
 
 /* ---------- 主迴圈 ---------- */
-drawMeet('會議室','空閒中');
-let last=performance.now(),uiAcc=1,sparkAcc=0;
+resetSim('now');
+let last=performance.now(),uiAcc=1;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const dm=dt*speed;
  simMin+=dm;
- if(simMin>=DAY1){simMin=DAY0;day++;pubs.length=0;kpi.memStart=kpi.mem;kpi.int=0;emps.forEach(e=>e.done=0);dispatched=0;for(const k in fired)delete fired[k];tasks.splice(0,tasks.length,...tasks.filter(t=>t.status!=='完成'));log(`第 ${day} 天開始，昨日數據已自動結算`)}
- EVENTS.forEach(ev=>{const k=day+ev.name;if(!fired[k]&&simMin>=ev.m&&simMin<ev.m+ev.dur&&!meeting){fired[k]=1;startMeeting(ev)}});
+ if(simMin>=DAY1){simMin=DAY0;day++;marks.length=0;for(const k in fired)delete fired[k];tasks.splice(0,tasks.length,...tasks.filter(t=>t.status!=='完成'||t.doneAt>wclock()-600));if(mode==='sug')tasks.push(newTask(AUTO));log(`第 ${day} 天開始，昨天沒做完的工作順延`)}
+ const fk=day+'晨會';if(!fired[fk]&&simMin>=570&&simMin<590&&!meeting&&!pair){fired[fk]=1;startMeeting()}
  if(meeting&&simMin>=meeting.end)endMeeting();
- dispatchIn-=dm;if(dispatchIn<=0){dispatchIn=rnd(28,50);dispatch()}
- sparkAcc+=dm;if(sparkAcc>=6){sparkAcc=0;kpi.mem+=rint(0,3);spark.push(kpi.mem);spark.shift()}
+ tickPair();
+ tasks.forEach(t=>{if(t.status==='排隊')t.wait+=dm});
+ dispatchIn-=dm;if(dispatchIn<=0){dispatchIn=55+srnd()*45;dispatch()}
  emps.forEach(e=>{tickEmp(e,dm);moveEmp(e,dt,now)});
  for(let i=packets.length-1;i>=0;i--){const p=packets[i];p.d+=dt*(4+speed*.8);let j=1;while(j<p.cum.length-1&&p.cum[j]<p.d)j++;const a=p.pts[j-1],b=p.pts[j],f=Math.min(1,(p.d-p.cum[j-1])/Math.max(1e-4,p.cum[j]-p.cum[j-1]));
   p.orb.position.set(a.x+(b.x-a.x)*f,.5+Math.sin(now*.01)*.06,a.z+(b.z-a.z)*f);if(p.d>=p.len){scene.remove(p.line,p.orb);p.line.geometry.dispose();packets.splice(i,1);p.done()}}
  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=dt;const s=1+p.t*4;p.m.scale.set(s,s,s);p.m.material.opacity=Math.max(0,1-p.t/1.1);if(p.t>1.1){scene.remove(p.m);p.m.material.dispose();pulses.splice(i,1)}}
  flowTex.offset.x-=dt*(1.2+speed*.25);
- emps.forEach(e=>{const d=desks[e.r.id];const on=e.state==='work'&&e.task;d.screenMat.color.set(e.r.color);if(!on)d.screenMat.color.multiplyScalar(.25)});
+ emps.forEach(e=>{const d=desks[e.r.id];const on=e.state==='work'&&e.task;d.screenMat.color.set(on?DEPT[e.task.dept].hex:e.r.color);if(!on)d.screenMat.color.multiplyScalar(.25);
+  const L=loadOf(e.r.id).pct,rg=rugs[e.r.id];if(rg&&hovered?.key!==e.r.id){if(L>100)rg.material.emissive.setRGB(.35*(.6+.4*Math.sin(now*.005)),0,0);else rg.material.emissive.set(0)}});
  screenTex.offset.y=Math.floor(now/400)%8*.02;
- if(follow){const P=follow.p.g.position;const delta=V(P.x,P.z,.8).sub(controls.target).multiplyScalar(Math.min(1,dt*4));controls.target.add(delta);camera.position.add(delta);const off=camera.position.clone().sub(controls.target),L=off.length();if(L>13){off.setLength(L+(13-L)*Math.min(1,dt*1.5));camera.position.copy(controls.target).add(off)}}
+ if(follow){const P=follow.p.g.position;const delta=V(P.x,P.z,.9).sub(controls.target).multiplyScalar(Math.min(1,dt*4));controls.target.add(delta);camera.position.add(delta);const off=camera.position.clone().sub(controls.target),L=off.length();if(L>11){off.setLength(L+(11-L)*Math.min(1,dt*1.5));camera.position.copy(controls.target).add(off)}}
  controls.update();renderer.render(scene,camera);
  uiAcc+=dt;if(uiAcc>.25){uiAcc=0;renderTasks();renderTeam();renderKpi();renderTimeline();renderCard()}}
-const go=()=>{$('#loading').style.opacity=0;setTimeout(()=>$('#loading').remove(),700);requestAnimationFrame(frame)};
-go();
+$('#loading').style.opacity=0;setTimeout(()=>$('#loading').remove(),700);requestAnimationFrame(frame);
 }
 </script>
 </body>
