@@ -400,9 +400,8 @@ function glasses(G,half){const g=new THREE.Group(),fm=new THREE.MeshToonMaterial
  const br=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.01,half*2-W[0]),.006,.006),fm);br.position.set(0,W[1]*.22,.003);g.add(br);return g}
 const ringGeo=new THREE.RingGeometry(.42,.54,36),hitGeo=new THREE.CylinderGeometry(.3,.3,1,10),hitMat=new THREE.MeshBasicMaterial({visible:false});
 const gltfLoader=new THREE.GLTFLoader();
-const CLIPS={idle:'Idle',walk:'Walk',sit:'Sit idle',talk:'Talk with gestures',chat:'Talk',look:'Look around',phone:'Phone call'};
 const modelUrl=n=>(window.MODEL_MAP&&window.MODEL_MAP[n])||'models/'+n+'.glb';
-const animReady=new Promise(res=>gltfLoader.load(modelUrl('anim'),g=>res({clips:g.animations,rig:g.scene.getObjectByName('Armature')}),undefined,()=>res(null)));
+const animReady=new Promise(res=>gltfLoader.load(modelUrl('anim'),g=>res({rig:g.scene.getObjectByName('Armature')}),undefined,()=>res(null)));
 /* 卡通材質：三階明暗＋固定粗細的描邊 */
 const toonGrad=(()=>{const t=new THREE.DataTexture(new Uint8Array([85,85,85,255,150,150,150,255,205,205,205,255]),3,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const _tm={};const TM=c=>_tm[c]||(_tm[c]=new THREE.MeshToonMaterial({color:c,gradientMap:toonGrad}));
@@ -419,9 +418,9 @@ function chibiHead(L){const H=new THREE.Group(),R=.27,C=new THREE.Vector3(0,.21,
  const face=(m,d)=>{m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(...d).normalize());return m};
  ball(H,skin,C.x,C.y,C.z,R,R*.95,R*.97);
  [-1,1].forEach(s=>{ball(H,skin,s*R*.95,C.y-.02,C.z-.01,.05,.06,.035);
-  const ed=[s*.33,-.12,.94],e=ball(H,0x2a1c1a,0,0,0,.034,.048,.02,{line:false,shadow:false});e.position.copy(on(...ed,.985));face(e,ed);
-  const h=ball(H,0xffffff,0,0,0,.012,.014,.008,{line:false,shadow:false});h.position.copy(on(s*.33-.06,-.03,.94,1.02));
-  const h2=ball(H,0xffffff,0,0,0,.006,.006,.004,{line:false,shadow:false});h2.position.copy(on(s*.33+.04,-.2,.94,1.01));
+  const ed=[s*.33,-.12,.94],e=ball(H,0x2a1c1a,0,0,0,.034,.048,.02,{line:false,shadow:false});e.position.copy(on(...ed,.985));face(e,ed);e.userData.keep=true;
+  const h=ball(H,0xffffff,0,0,0,.012,.014,.008,{line:false,shadow:false});h.position.copy(on(s*.33-.06,-.03,.94,1.02));h.userData.keep=true;
+  const h2=ball(H,0xffffff,0,0,0,.006,.006,.004,{line:false,shadow:false});h2.position.copy(on(s*.33+.04,-.2,.94,1.01));h2.userData.keep=true;
   const bd=[s*.5,-.3,.82],b=part(H,new THREE.CircleGeometry(.036,20),new THREE.MeshBasicMaterial({color:0xff8f8f,transparent:true,opacity:.45,depthWrite:false}),on(...bd,1.005),{line:false,shadow:false});face(b,bd);b.scale.y=.7;
   const wd=[s*.34,.13,.93],w=ball(H,L.brow||0x2a2020,0,0,0,.03,.008,.008,{line:false,shadow:false});w.position.copy(on(...wd,1.0));face(w,wd);w.rotation.z+=s*-.12});
  const md=[0,-.42,.91],mo=part(H,new THREE.TorusGeometry(.022,.0055,8,16,Math.PI),0x7a3030,on(...md,1.0),{line:false,shadow:false});face(mo,md);mo.rotateZ(Math.PI);
@@ -438,11 +437,11 @@ function chibiHead(L){const H=new THREE.Group(),R=.27,C=new THREE.Vector3(0,.21,
   ball(H,hc,0,C.y-.16,C.z-.17,.24,.3,.11)}
  H.userData.top=C.y+hr;H.userData.eye={y:on(.33,-.12,.94).y,z:on(.33,-.12,.94).z,half:on(.33,-.12,.94).x};return H}
 /* 把同一根骨頭上的小零件依材質合併，減少繪製次數 */
-function bake(f){f.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(f.matrixWorld).invert(),groups=new Map(),kill=[];
- f.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+function bake(f,keep){f.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(f.matrixWorld).invert(),groups=new Map(),kill=[],kept=[];
+ f.traverse(o=>{if(!o.isMesh)return;if(o.userData.keep){kept.push([o,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)]);return}const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
   for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);g.clearGroups();
   if(!groups.has(o.material))groups.set(o.material,{gs:[],cast:false});const G=groups.get(o.material);G.gs.push(g);G.cast=G.cast||o.castShadow;kill.push(o)});
- kill.forEach(o=>o.parent&&o.parent.remove(o));f.clear();
+ kill.forEach(o=>o.parent&&o.parent.remove(o));f.clear();kept.forEach(([o,mx])=>{mx.decompose(o.position,o.quaternion,o.scale);o.userData.sy=o.scale.y;f.add(o);keep&&keep.push(o)});
  groups.forEach((G,m)=>{const mesh=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(G.gs),m);mesh.castShadow=G.cast;mesh.frustumCulled=false;f.add(mesh)})}
 const LEG=.55,SPN=.66,ARM=.7;
 function person(r){
@@ -480,14 +479,14 @@ function person(r){
   /* 頭 */
   const hf=frame(B('Head')),hd=chibiHead(L);hf.add(hd);p.headTop=hd.userData.top;
   if(L.glasses){const E=hd.userData.eye,gl=glasses(L.glasses,E.half);gl.position.set(0,E.y,E.z+.012);hd.add(gl)}
-  m.updateMatrixWorld(true);const topV=new THREE.Vector3(0,hd.userData.top,0);hd.localToWorld(topV);m.worldToLocal(topV);frames.forEach(bake);m.scale.setScalar(sc);m.updateMatrixWorld(true);
+  m.updateMatrixWorld(true);const topV=new THREE.Vector3(0,hd.userData.top,0);hd.localToWorld(topV);m.worldToLocal(topV);p.eyes=[];frames.forEach(f=>bake(f,p.eyes));m.scale.setScalar(sc);m.updateMatrixWorld(true);
   {const v=topV.multiplyScalar(sc);p.height=v.y;lbl.position.y=v.y+.3;warn.position.y=v.y+.65;body.scale.y=v.y;body.position.y=v.y/2}
-  p.mixer=new THREE.AnimationMixer(m);
-  for(const key in CLIPS){const src=A.clips.find(c=>c.name.startsWith(CLIPS[key]));if(!src)continue;const c=src.clone();
-   c.tracks=c.tracks.map(t=>t.clone());
-   c.tracks.forEach(t=>{if(t.name.endsWith('.position')){const vls=t.values;let ox=0,oz=0;if(key==='sit'){ox=vls[0];oz=vls[2]}
-    const k=key==='sit'?1:LEG,y0=key==='sit'?0:vls[1]*(1-LEG)*0;for(let i=0;i<vls.length;i+=3){vls[i]=(vls[i]-ox)*k;vls[i+1]*=k;vls[i+2]=(vls[i+2]-oz)*k}}});
-   const a=p.mixer.clipAction(c);a.enabled=true;a.setEffectiveWeight(0);a.play();a.time=Math.random()*c.duration;p.actions[key]=a}});
+  /* 記住骨架的靜止姿勢；之後每一格都從這裡出發，用程式擺出 Q 版專用的動作 */
+  ['Spine1','LeftShoulder','RightShoulder','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot','LeftToeBase','RightToeBase'].forEach(n=>p.bones[n]=B(n));
+  p.rest=[];for(const n in p.bones)p.rest.push([p.bones[n],p.bones[n].quaternion.clone()]);p.hips0=p.bones.Hips.position.clone();p.sc=sc;
+  {const a=new THREE.Vector3(),b=new THREE.Vector3(),h=new THREE.Vector3();B('LeftUpLeg').getWorldPosition(a);B('LeftFoot').getWorldPosition(b);p.bones.Hips.getWorldPosition(h);g.worldToLocal(a);g.worldToLocal(b);g.worldToLocal(h);
+   p.leg=a.distanceTo(b);p.standY=h.y-(b.y-.085)}
+  p.rig=m;p.blinkAt=0;p.blinkGap=1+Math.random()*3});
  scene.add(g);return p}
 
 /* 動作：依狀態在動畫片段之間漸變；打字時用兩節 IK 把手放到鍵盤上 */
@@ -507,21 +506,55 @@ function armIK(p,side,target,w){const arm=p.bones[side+'Arm'],fore=p.bones[side+
  const elbow=_S.clone().addScaledVector(_ax,l1*ca).addScaledVector(_pole,h),tgt=_S.clone().addScaledVector(_ax,d);
  aimBone(arm,fore,elbow);aimBone(fore,hand,tgt);
  if(w<1){const a1=arm.quaternion.clone(),f1=fore.quaternion.clone();arm.quaternion.copy(q0).slerp(a1,w);fore.quaternion.copy(q1).slerp(f1,w)}}
-function posePerson(e,mode,dt,now){const p=e.p;if(!p.mixer)return;
- const key=p.actions[MODE[mode]]?MODE[mode]:'idle',k=1-Math.exp(-dt*6);
- for(const n in p.actions){const a=p.actions[n],w=a.getEffectiveWeight(),t=n===key?1:0;a.setEffectiveWeight(Math.abs(t-w)<.01?t:w+(t-w)*k)}
- p.actions.walk&&(p.actions.walk.timeScale=(1.5+speed*.6)/1.25);
- /* 坐下時把模型抬到椅面高度 */
- const sit=MODE[mode]==='sit',ty=sit?(e.spot&&e.spot.sitY!=null&&e.state!=='walk'?e.spot.sitY:mode==='sofa'?.02:.1):0,tz=mode==='type'?.12:mode==='sofa'?-.02:0;p.off.y+=(ty-p.off.y)*k;p.off.z+=(tz-p.off.z)*k;p.model.position.copy(p.off);
- p.mixer.update(dt);
- /* 大頭會放大低頭的角度，所以整體把頭抬高一點 */
- if(p.bones.Head)p.bones.Head.rotation.x-=.2;
- p.typeW=(p.typeW||0)+((mode==='type'?1:0)-(p.typeW||0))*k;
- if(p.typeW>.02){p.g.updateMatrixWorld(true);const ph=now*.012+e.bob;
-  ['Left','Right'].forEach((s,i)=>{const sx=i?-1:1;_T.set(sx*.13,.845+.012*Math.max(0,Math.sin(ph*(i?1.3:1)+i*2)),.36+.02*Math.sin(ph*.37+i));p.g.localToWorld(_T);armIK(p,s,_T.clone(),p.typeW);
-   /* 手掌朝下、手指朝前 */
-   const hand=p.bones[s+'Hand'];_m4.makeBasis(_a.set(0,-sx,0),_b.set(0,-.22,.975),_c.set(-sx,0,0));_q.setFromRotationMatrix(_m4).premultiply(p.g.quaternion);hand.parent.getWorldQuaternion(_q3);_q2.copy(_q3.invert().multiply(_q));hand.quaternion.slerp(_q2,p.typeW)});
-  if(p.bones.Neck){p.bones.Neck.rotation.x-=.12*p.typeW}}}
+/* Q 版專用動作：真人動態捕捉套在大頭短腿上會滑步、穿模，所以改成直接用程式擺姿勢 */
+const _gq=new THREE.Quaternion(),_gqi=new THREE.Quaternion(),_qa=new THREE.Quaternion(),_eu=new THREE.Euler(0,0,0,'YXZ'),_v1=new THREE.Vector3(),_v2=new THREE.Vector3();
+function turn(p,bone,x,y,z){if(!bone||(!x&&!y&&!z))return;_eu.set(x,y,z);_qa.setFromEuler(_eu);_qa.premultiply(_gq).multiply(_gqi);
+ bone.getWorldQuaternion(_q2);_q2.premultiply(_qa);bone.parent.getWorldQuaternion(_q3);bone.quaternion.copy(_q3.invert().multiply(_q2));bone.updateMatrixWorld(true)}
+function aimDir(p,bn,cn,dir){const b=p.bones[bn],c=p.bones[cn];if(!b||!c)return;b.getWorldPosition(_v1);_v2.copy(dir).normalize().applyQuaternion(_gq);aimBone(b,c,_v1.add(_v2))}
+const DV=(x,y,z)=>new THREE.Vector3(x,y,z).normalize();
+const mix=(a,b,t)=>t<=0?a:t>=1?b:a.clone().lerp(b,t);
+function posePerson(e,mode,dt,now){const p=e.p;if(!p.rig)return;
+ const P=p.pp||(p.pp={walk:0,sit:0,type:0,talk:0,chat:0,phone:0,look:0,lean:0}),m=MODE[mode]||'idle';
+ const tg={walk:m==='walk',sit:m==='sit',type:mode==='type',talk:m==='talk',chat:m==='chat',phone:m==='phone',look:m==='look',lean:mode==='sofa'};
+ const k=1-Math.exp(-dt*8);for(const n in tg)P[n]+=((tg[n]?1:0)-P[n])*k;
+ const t=now*.001+e.bob*7,ph=e.walkPh||0,W=P.walk,S=P.sit*(1-W);
+ /* 回到靜止姿勢 */
+ p.rest.forEach(r=>r[0].quaternion.copy(r[1]));const hips=p.bones.Hips;hips.position.copy(p.hips0);
+ const seatY=(e.spot&&e.spot.seatY)||.52,swing=.5;
+ const standY=p.standY-p.leg*(1-Math.cos(swing))*.5*W+Math.abs(Math.cos(ph))*.045*W+Math.sin(t*2.2)*.004*(1-W);
+ hips.position.y=(standY+(seatY+.1-standY)*S)/p.sc;
+ const tz=.1*P.type-.04*P.lean;p.off.z+=(tz-p.off.z)*k;p.off.y=0;p.rig.position.copy(p.off);
+ p.g.updateMatrixWorld(true);p.g.getWorldQuaternion(_gq);_gqi.copy(_gq).invert();
+ /* 身體：走路時前傾、左右搖、上身扭；坐沙發往後靠；站著時輕輕晃 */
+ const idle=(1-W)*(1-S);
+ turn(p,hips,.08*W-.24*P.lean+.05*P.type,.1*Math.sin(ph)*W,.05*Math.sin(ph)*W+.03*Math.sin(t*.9)*idle);
+ turn(p,p.bones.Spine,.02*Math.sin(t*2.2),-.16*Math.sin(ph)*W+.05*Math.sin(t*.6)*P.chat,-.03*Math.sin(ph)*W);
+ const nod=(.08*P.talk+.06*P.chat)*Math.sin(t*5.2)+.04*Math.sin(t*1.3)*idle;
+ turn(p,p.bones.Head,-.12+.1*P.type+nod-.05*P.phone,.65*Math.sin(t*.45)*P.look+.2*Math.sin(t*.31)*idle*(1-P.look)+.08*Math.sin(ph)*W,.08*Math.sin(t*.7)*(1-W)+.15*P.phone);
+ /* 腿 */
+ ['Left','Right'].forEach((sd,i)=>{const sv=i?-1:1,lp=ph+(i?Math.PI:0),a=swing*Math.sin(lp)*W,kn=1.1*Math.max(0,Math.cos(lp))*W,b=a-kn;
+  const kick=.22*Math.sin(t*2.4+i*2.3)*(1-P.type)*(1-P.lean);
+  const thigh=mix(DV(.06*sv,-Math.cos(a),Math.sin(a)),P.lean>.5?DV(.13*sv,.08,1):DV(.13*sv,-.1,1),S);
+  const shin=mix(DV(.03*sv,-Math.cos(b),Math.sin(b)),P.lean>.5?DV(.05*sv,-.65,.75):DV(.04*sv,-1,.12+kick),S);
+  const foot=mix(DV(.04*sv,-.18-.5*kn,1),DV(.05*sv,-.45,1),S);
+  aimDir(p,sd+'UpLeg',sd+'Leg',thigh);aimDir(p,sd+'Leg',sd+'Foot',shin);aimDir(p,sd+'Foot',sd+'ToeBase',foot)});
+ /* 手 */
+ ['Left','Right'].forEach((sd,i)=>{const sv=i?-1:1,arm=-.7*Math.sin(ph)*sv*W,g1=Math.sin(t*3.1+i*1.7),g2=Math.sin(t*4.3+i*2.1),main=i?1:.45;
+  let up=DV(.34*sv,-1,.04+.03*Math.sin(t*1.1)),fo=DV(.22*sv,-1,.32);
+  up=mix(up,DV(.24*sv,-1,-.42),P.look);fo=mix(fo,DV(-.75*sv,-.15,-.45),P.look);
+  up=mix(up,DV(.5*sv,-.75+.18*g1*main,.55),P.talk*main);fo=mix(fo,DV(.15*sv,.2+.4*g2,1),P.talk*main);
+  up=mix(up,DV(.3*sv,-.9,.4),P.chat);fo=mix(fo,DV(.06*sv,.1+.25*g2,1),P.chat);
+  up=mix(up,DV(.26*sv,-1,.5),S);fo=mix(fo,DV(.16*sv,-.3,1),S);
+  up=mix(up,DV(.32*sv,-Math.cos(arm),Math.sin(arm)),W);fo=mix(fo,DV(.26*sv,-Math.cos(arm+.65),Math.sin(arm+.65)),W);
+  aimDir(p,sd+'Arm',sd+'ForeArm',up);aimDir(p,sd+'ForeArm',sd+'Hand',fo)});
+ /* 講電話：右手拿到耳邊 */
+ if(P.phone>.02){p.bones.Head.getWorldPosition(_T);_v2.set(-.17,.1,.15).applyQuaternion(_gq);armIK(p,'Right',_T.add(_v2).clone(),P.phone)}
+ /* 打字：兩手放到鍵盤上，輪流敲 */
+ if(P.type>.02){const tp=now*.012+e.bob;
+  ['Left','Right'].forEach((sd,i)=>{const sx=i?-1:1;_T.set(sx*.14,.85+.018*Math.max(0,Math.sin(tp*(i?1.3:1)+i*2)),.36+.02*Math.sin(tp*.37+i));p.g.localToWorld(_T);armIK(p,sd,_T.clone(),P.type)})}
+ /* 眨眼 */
+ const bt=(now-p.blinkAt)/1000;if(bt>p.blinkGap){p.blinkAt=now;p.blinkGap=1.8+Math.random()*3.5}
+ const cl=bt<.16?Math.sin(bt/.16*Math.PI):0;p.eyes.forEach(o=>o.scale.y=o.userData.sy*(1-.88*cl))}
 
 /* ---------- 位置 ---------- */
 const SP={
@@ -529,11 +562,11 @@ const SP={
  visit:(o,az)=>{const sp=o.spot,ch=sp.chain.map(p=>p.clone()),last=ch[ch.length-1],ox=last.x<17?.85:-.85;const end=V(last.x+ox,last.z+(sp.face===0?.25:-.25));ch[ch.length-1]=end;
   return {key:'visit-'+o.r.id,kind:'visit',chain:ch,face:Math.atan2(last.x-end.x,last.z-end.z),where:sp.where,mode:'talk'}},
  seat:(j,az)=>{const sx=meetSeats[j%4],n=j<4;return {key:'seat'+j,kind:'meet',chain:n?[V(9.8,az),V(9.8,-9.7),V(sx,-9.7),V(sx,-8.9)]:[V(9.8,az),V(9.8,-4.3),V(sx,-4.3),V(sx,-5.1)],face:n?0:Math.PI,sit:true,where:'會議室'}},
- pantry:(k,az)=>{const [x,z]=[[7.9,6.1],[10.1,6.1],[7.9,7.9],[10.1,7.9]][k];return {key:'pantry'+k,kind:'break',chain:[V(x,az),V(x,z)],face:Math.atan2(9-x,7-z),where:'茶水間',doing:'喝咖啡',sit:true,sitY:.06}},
- sofa:(k,az)=>{const x=[14.2,15.8][k];return {key:'sofa'+k,kind:'break',chain:[V(x,az),V(x,9.1)],face:Math.PI,sit:true,sitY:.06,where:'沙發區',doing:'在沙發休息'}},
+ pantry:(k,az)=>{const [x,z]=[[7.9,6.1],[10.1,6.1],[7.9,7.9],[10.1,7.9]][k];return {key:'pantry'+k,kind:'break',chain:[V(x,az),V(x,z)],face:Math.atan2(9-x,7-z),where:'茶水間',doing:'喝咖啡',sit:true,seatY:.5}},
+ sofa:(k,az)=>{const x=[14.2,15.8][k];return {key:'sofa'+k,kind:'break',chain:[V(x,az),V(x,9.1)],face:Math.PI,sit:true,seatY:.53,where:'沙發區',doing:'在沙發休息'}},
  booth:(k,az)=>{const x=BOOTHS[k];return {key:'booth'+k,kind:'break',chain:[V(x,az),V(x,-10.6)],face:0,where:'電話亭',doing:'講電話',mode:'phone'}},
  window:(k,az)=>{const x=[-7.75,1.2,-16.6][k],z=k===2?-11:-11;return {key:'window'+k,kind:'break',chain:k===2?[V(-16.6,az),V(-16.6,-11)]:[V(x,az),V(x,z)],face:Math.PI,where:'窗邊',doing:'看窗外',mode:'look'}},
- arm:(k,az)=>{const x=ARMS[k];return {key:'arm'+k,kind:'break',chain:[V(x,az),V(x,10.2)],face:Math.PI,sit:true,sitY:-.02,where:'閱讀角',doing:'坐著看書'}},
+ arm:(k,az)=>{const x=ARMS[k];return {key:'arm'+k,kind:'break',chain:[V(x,az),V(x,10.2)],face:Math.PI,sit:true,seatY:.45,where:'閱讀角',doing:'坐著看書'}},
  bar:(k,az)=>{const a=k*2.1+.4,x=2.5+Math.sin(a)*.95,z=7+Math.cos(a)*.95;return {key:'bar'+k,kind:'break',chain:[V(x,az),V(x,Math.min(z,6.2)),V(x,z)],face:Math.atan2(2.5-x,7-z),where:'高桌',doing:'站著聊天',mode:'chat'}},
 };
 const occ=new Set();
@@ -637,7 +670,7 @@ function tickEmp(e,dm){
  else if(e.state==='meet'&&pair&&pair.who.includes(e))e.work.joint+=dm}
 function moveEmp(e,dt,now){
  const P=e.p.g.position,p=e.p;let mode;
- if(e.state==='walk'){let step=(1.5+speed*.6)*dt;e.walkPh=(e.walkPh||0)+step/.72*Math.PI;
+ if(e.state==='walk'){let step=(1.5+speed*.6)*dt;e.walkPh=(e.walkPh||0)+step/.46*Math.PI;
   while(step>0&&e.path.length){const t=e.path[0],dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz);if(d>1e-4)e.yaw=Math.atan2(dx,dz);if(d<=step){P.x=t.x;P.z=t.z;e.path.shift();step-=d}else{P.x+=dx/d*step;P.z+=dz/d*step;step=0}}
   mode='walk';if(!e.path.length)arrive(e)}
  else{e.yaw=e.spot.face;
