@@ -1,14 +1,11 @@
-# 角色模型怎麼產生
+# 動作骨架怎麼產生
 
-`models/*.glb` 是用開源工具 [ara3d](https://www.npmjs.com/package/ara3d)（MIT）從 MakeHuman 的 CC0 素材產生的，不使用任何真人照片。
+角色本身是 `index.html` 裡的 `person()` 用圓潤形狀畫在骨架上（外觀設定在 `ROLES[].look`）。
+共用的人形骨架與動作檔 `models/anim.glb` 是用開源工具 [ara3d](https://www.npmjs.com/package/ara3d)（MIT）從 MakeHuman 的 CC0 素材匯出的，動作來自 CMU 動態捕捉資料庫。
 
 ```bash
-# 1. 產生角色（不含動作）與一份共用動作
-for n in jay kyle lian alvin harry ryan nina; do npx ara3d export --params tools/characters/$n.json --no-animations --out out; done
 npx ara3d export --params tools/characters/anim.json --animations idle,walk,sit_idle,talk_gestures,talk,look_around,phone_call --out out
-
-# 2. 後處理：換衣服顏色、縮小貼圖、移除用不到的資料（需要 numpy 和 Pillow）
-for n in jay kyle lian alvin harry ryan nina anim; do python3 tools/postprocess_glb.py out/$n.glb models/$n.glb $n; done
+python3 tools/postprocess_glb.py out/anim.glb models/anim.glb anim   # 只留骨架與旋轉動作（需要 numpy 和 Pillow）
 ```
 
-要改外觀：身形、髮型在 `tools/characters/<角色>.json`，衣服顏色在 `postprocess_glb.py` 的 `RECIPES`，眼鏡在 `index.html` 的 `ROLES[].look`。
+想換成 Blender 做的模型：匯出含 Mixamo 命名骨架的 GLB 放進 `models/`，在 `person()` 載入即可沿用同一組動作。
