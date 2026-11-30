@@ -175,6 +175,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeri
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -190,13 +191,13 @@ const spick=a=>a[Math.floor(srnd()*a.length)];
 /* ---------- 團隊設定 ---------- */
 const DEPT={media:{name:'媒體／業務',css:'#ffb347',hex:0xffb347},eng:{name:'工程',css:'#4fc3f7',hex:0x4fc3f7},joint:{name:'共同決策',css:'#c792ff',hex:0xc792ff}};
 const ROLES=[
- {id:'alvin',name:'球探',title:'分析師・兩部門共用',zone:'球探區',color:0x7bc96f,x:-13,side:-1,depts:['media','eng'],duty:'觀察與蒐集資料、球探報告、提供數據亮點',look:{h:1.02,w:.93,skin:0xdcb08c,face:{jaw:.36,cheek:0},hair:0x16120f,hairStyle:{front:.5,side:.05,back:-.5,thick:.02,top:.045,lift:.05,fwd:.025,noise:.028,fade:true},glasses:{type:'round',color:0xa08a62,metal:true,thick:.0018},top:0x1f2d5c,collar:0x1f2d5c,jacket:0x2e3135,gap:.34,zip:true,trim:0x2f9e5b,emblem:'scout',sleeve:'long',pants:0x1d1f24,pantsKind:'cotton',shoes:0x26282c,clipboard:true}},
- {id:'ryan',name:'AI 科學家',title:'工程部',zone:'AI 實驗室',color:0x5fb3ff,x:-7,side:-1,depts:['eng'],duty:'模型訓練與預測、自動化工具',look:{h:1.0,w:1.0,skin:0xe2b996,face:{jaw:.28,cheek:.04},hair:0x2f2119,hairStyle:{front:.58,side:.05,back:-.6,thick:.016,top:.02,noise:.006,part:true},bob:true,glasses:{type:'roundthick',color:0x141414,thick:.0045,depth:.004},top:0xf2f1ec,topKind:'cotton',sleeve:'wide',pants:0x17181c,pantsKind:'cotton',shoes:0x1d1e22,sole:0x2a2b2f}},
- {id:'lian',name:'工程師',title:'工程部',zone:'工程區',color:0x3fd0d4,x:-1,side:-1,depts:['eng'],duty:'功能開發、資料管線、系統維運',look:{h:1.0,w:1.0,skin:0xd9a985,face:{jaw:.34,cheek:0},hair:0x0f0d0c,hairStyle:{front:.36,side:.05,back:-.5,thick:.016,top:.02,fwd:.016,noise:.014,fade:true},top:0x1d2230,sleeve:'short',graphic:'city',pants:0x1b1c20,pantsKind:'cotton',shoes:0xf0efea}},
- {id:'nina',name:'設計師',title:'兩部門共用',zone:'設計室',color:0xc77dff,x:5,side:-1,depts:['media','eng'],duty:'介面、圖表、社群與提案視覺',look:{female:true,h:.93,w:.92,skin:0xf3dacb,face:{jaw:.42,cheek:.02},hair:0xeccabd,root:0xb99a80,brow:0x8a6a55,lip:0xd98a80,hairStyle:{front:.24,side:-.2,back:-.6,thick:.013,top:.012,noise:.003,part:false},long:true,earring:true,necklace:true,top:0xf3eee3,jacket:0xf6f3ec,jacketKind:'rib',gap:.95,sleeve:'long',pants:0x9fb2c9,pantsKind:'denim',shoes:0xf2f0ea}},
- {id:'jay',name:'CEO',title:'雙首長・工程',zone:'共同執行長室',color:0x4f8bff,x:-15.8,side:1,depts:['eng','joint'],duty:'與 COO 並列的共同執行長：產品方向、技術架構，工程端由他拍板',look:{h:1.0,w:.95,skin:0xe4c09c,face:{jaw:.38,cheek:0},hair:0x131110,hairStyle:{front:.62,side:.02,back:-.5,thick:.014,top:.016,fwd:.01,noise:.006,fade:true},glasses:{type:'browline',color:0xc9b48a,metal:true,thick:.0016},top:0x2b4a8a,topKind:'knit',sleeve:'long',graphic:'faded',pants:0x1f2638,pantsKind:'denim',shoes:0x2a2b30}},
- {id:'kyle',name:'COO',title:'雙首長・營運（你）',zone:'共同執行長室',color:0xffb347,x:-12.2,side:1,depts:['media','joint'],duty:'與 CEO 並列的共同執行長：營運、對外業務與合作，媒體與業務由你拍板',look:{h:.99,w:1.15,belly:.05,skin:0xe2b996,face:{jaw:.14,cheek:.12},hair:0x121010,hairStyle:{front:.6,side:.04,back:-.5,thick:.015,top:.016,fwd:.01,noise:.008,fade:true},glasses:{type:'rect',color:0x111113,metal:true,thick:.0022},top:0x4a5134,jacket:0x18191c,gap:.55,sleeve:'long',pants:0x202126,pantsKind:'cotton',shoes:0x1b1b1e,sole:0x2a2a2e}},
- {id:'harry',name:'媒體分析師',title:'媒體部',zone:'媒體區',color:0xff6b6b,x:2,side:1,depts:['media'],duty:'把分析寫成文章、腳本與社群內容',look:{h:.98,w:.97,skin:0xe2ba95,face:{jaw:.3,cheek:.03},hair:0x100e0d,hairStyle:{front:.34,side:.04,back:-.5,thick:.016,top:.02,fwd:.012,noise:.01,asym:.25,fade:true},glasses:{type:'aviator',color:0x9a8c74,metal:true,thick:.0015},top:0xf1f0ec,jacket:0x1b2335,gap:.75,emblem:'media',sleeve:'long',pants:0x3b3e45,pantsKind:'cotton',shoes:0x232428}},
+ {id:'alvin',name:'球探',title:'分析師・兩部門共用',zone:'球探區',color:0x7bc96f,x:-13,side:-1,depts:['media','eng'],duty:'觀察與蒐集資料、球探報告、提供數據亮點',look:{glasses:{type:'round',color:0xa08a62,metal:true,thick:.0016}}},
+ {id:'ryan',name:'AI 科學家',title:'工程部',zone:'AI 實驗室',color:0x5fb3ff,x:-7,side:-1,depts:['eng'],duty:'模型訓練與預測、自動化工具',look:{glasses:{type:'roundthick',color:0x141414,thick:.004,depth:.004}}},
+ {id:'lian',name:'工程師',title:'工程部',zone:'工程區',color:0x3fd0d4,x:-1,side:-1,depts:['eng'],duty:'功能開發、資料管線、系統維運',look:{}},
+ {id:'nina',name:'設計師',title:'兩部門共用',zone:'設計室',color:0xc77dff,x:5,side:-1,depts:['media','eng'],duty:'介面、圖表、社群與提案視覺',look:{}},
+ {id:'jay',name:'CEO',title:'雙首長・工程',zone:'共同執行長室',color:0x4f8bff,x:-15.8,side:1,depts:['eng','joint'],duty:'與 COO 並列的共同執行長：產品方向、技術架構，工程端由他拍板',look:{glasses:{type:'browline',color:0xc9b48a,metal:true,thick:.0015}}},
+ {id:'kyle',name:'COO',title:'雙首長・營運（你）',zone:'共同執行長室',color:0xffb347,x:-12.2,side:1,depts:['media','joint'],duty:'與 CEO 並列的共同執行長：營運、對外業務與合作，媒體與業務由你拍板',look:{glasses:{type:'rect',color:0x111113,metal:true,thick:.002}}},
+ {id:'harry',name:'媒體分析師',title:'媒體部',zone:'媒體區',color:0xff6b6b,x:2,side:1,depts:['media'],duty:'把分析寫成文章、腳本與社群內容',look:{glasses:{type:'aviator',color:0x9a8c74,metal:true,thick:.0014}}},
 ];
 const byId={};ROLES.forEach((r,i)=>{r.i=i;r.az=-1.05+i*0.35;r.css='#'+r.color.toString(16).padStart(6,'0');byId[r.id]=r});
 const LEAD=id=>id==='jay'||id==='kyle';
@@ -364,202 +365,76 @@ function pulse(x,z,color){const m=new THREE.Mesh(pulseGeo,new THREE.MeshBasicMat
 const deptMat={};for(const k in DEPT){const m=taskLineMat.clone();m.color.set(DEPT[k].hex);deptMat[k]=m}
 walkLineMat.color.set(0xffe0b0);walkLineMat.opacity=.55;
 
-/* ---------- 寫實比例角色：依團隊照片的外觀特徵程式化建模（不使用任何照片） ---------- */
+/* ---------- 真人比例角色：MakeHuman（CC0）網格產生的 GLB，含骨架；動作來自共用的 anim.glb ---------- */
 function labelSprite(text,color){const t=canvasTex(320,80,(g,W,H)=>{g.font=`700 40px ${FONT}`;const tw=g.measureText(text).width+40;const x=(W-tw)/2;g.fillStyle='rgba(10,13,20,.8)';g.beginPath();g.roundRect?g.roundRect(x,10,tw,60,30):g.rect(x,10,tw,60);g.fill();g.fillStyle=color;g.fillRect(x+16,34,12,12);g.fillStyle='#f3ece2';g.textAlign='left';g.textBaseline='middle';g.fillText(text,x+36,41)});
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(1.8,.45,1);s.position.y=2.25;s.renderOrder=5;return s}
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(1.8,.45,1);s.position.y=2.2;s.renderOrder=5;return s}
 const warnTex=canvasTex(256,80,(g,W,H)=>{g.fillStyle='#ff5d5d';g.beginPath();g.roundRect?g.roundRect(28,8,200,64,32):g.rect(28,8,200,64);g.fill();g.fillStyle='#fff';g.font=`700 40px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('超載',W/2,42)});
-
-/* 材質貼圖：布料紋理、皺褶、頭髮髮絲，全部用 canvas 即時產生 */
-function rawTex(w,h,draw,srgb){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(srgb)t.encoding=THREE.sRGBEncoding;t.userData.canvas=c;return t}
-const LC=c=>new THREE.Color(c).convertSRGBToLinear();
-const clump=(x,y,z)=>Math.sin(x*11+y*3)*Math.sin(z*9+x*4)*.6+Math.sin(y*17+z*6)*.4;
-const vhash=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)-.5};
-const FAB={};
-function fabric(kind){if(FAB[kind])return FAB[kind];
- const bump=rawTex(256,256,(g,W,H)=>{g.fillStyle='#808080';g.fillRect(0,0,W,H);
-  const id=g.getImageData(0,0,W,H),d=id.data,amp={knit:26,nylon:8,denim:20,cotton:18,rib:20}[kind]||16;
-  for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*amp;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0);
-  if(kind==='rib'||kind==='knit'){for(let x=0;x<W;x+=kind==='rib'?5:3){g.fillStyle=`rgba(255,255,255,${kind==='rib'?.32:.14})`;g.fillRect(x,0,2,H)}}
-  if(kind==='denim'){g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1;for(let i=-H;i<W;i+=3){g.beginPath();g.moveTo(i,0);g.lineTo(i+H,H);g.stroke()}}
-  /* 皺褶：橫向柔和波紋，nylon 外套最明顯 */
-  g.filter=`blur(${kind==='nylon'?5:3}px)`;const n=kind==='nylon'?6:kind==='denim'?2:3;
-  for(let k=0;k<n;k++){const y0=Math.random()*H,amp2=rnd(3,10),f=1+Math.floor(Math.random()*3),ph=rnd(0,6.28),light=k%2?'255,255,255':'0,0,0';
-   g.strokeStyle=`rgba(${light},${kind==='nylon'?.35:.12})`;g.lineWidth=rnd(4,10);g.beginPath();for(let x=0;x<=W;x+=4){const y=y0+amp2*Math.sin(x/W*Math.PI*2*f+ph);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
-  g.filter='none'});
- bump.repeat.set(2,2);
- const map=rawTex(256,256,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.globalAlpha=.14;g.drawImage(bump.userData.canvas,0,0)},true);map.repeat.set(2,2);
- return FAB[kind]={bump,map}}
-function cloth(color,kind='cotton',o={}){const f=fabric(kind);return new THREE.MeshStandardMaterial(Object.assign({color:LC(color).multiplyScalar(1.1),map:f.map,bumpMap:f.bump,bumpScale:kind==="nylon"?.025:.015,roughness:kind==='nylon'?.55:.9,metalness:0},o))}
-const skinTex=rawTex(128,128,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);const id=g.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*10;d[i]+=n;d[i+1]+=n*1.2;d[i+2]+=n*1.2}g.putImageData(id,0,0)},true);
-function skinMat(c){return new THREE.MeshStandardMaterial({color:LC(c),map:skinTex,roughness:.55,metalness:0,emissive:LC(c).multiplyScalar(.05)})}
-const strandBump=rawTex(128,256,(g,W,H)=>{g.fillStyle='#808080';g.fillRect(0,0,W,H);for(let i=0;i<700;i++){const x=Math.random()*W;g.strokeStyle=Math.random()<.5?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)';g.lineWidth=rnd(.6,1.6);g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+rnd(-4,4),H*.33,x+rnd(-4,4),H*.66,x+rnd(-3,3),H);g.stroke()}});
-function hairMat(c,root){const base=new THREE.Color(c),hi=base.clone().lerp(new THREE.Color(0xffffff),.18),lo=base.clone().multiplyScalar(.6);
- const map=rawTex(128,256,(g,W,H)=>{if(root){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#'+new THREE.Color(root).getHexString());gr.addColorStop(.22,'#'+base.getHexString());gr.addColorStop(1,'#'+base.getHexString());g.fillStyle=gr}else g.fillStyle='#'+base.getHexString();g.fillRect(0,0,W,H);
-  for(let i=0;i<500;i++){const x=Math.random()*W;g.strokeStyle='#'+(Math.random()<.5?hi:lo).getHexString();g.globalAlpha=rnd(.15,.45);g.lineWidth=rnd(.5,1.4);g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+rnd(-5,5),H*.3,x+rnd(-5,5),H*.7,x+rnd(-4,4),H);g.stroke()}},true);
- return new THREE.MeshStandardMaterial({map,bumpMap:strandBump,bumpScale:.012,roughness:.5,metalness:.05,side:THREE.DoubleSide})}
-const GFX={
- city:(g,W,H)=>{g.lineWidth=7;g.lineJoin='round';for(let i=0;i<6;i++){g.strokeStyle=i%2?'#f2efe8':'#e0642c';g.beginPath();g.moveTo(20+i*34,H-20);g.lineTo(60+i*34,40);g.lineTo(80+i*34,40);g.stroke()}g.strokeStyle='#f2efe8';g.lineWidth=9;g.strokeRect(140,H-110,90,70)},
- faded:(g,W,H)=>{g.fillStyle='rgba(150,175,215,.35)';for(let i=0;i<6;i++)g.fillRect(40+i*8,60+i*20,170-i*14,10);g.fillStyle='rgba(150,175,215,.28)';g.beginPath();g.moveTo(30,70);g.lineTo(110,40);g.lineTo(90,100);g.fill()},
- scout:(g,W,H)=>{g.fillStyle='#2f9e5b';g.strokeStyle='#f2f2ee';g.lineWidth=14;g.beginPath();g.moveTo(128,20);g.lineTo(220,60);g.lineTo(200,170);g.lineTo(128,236);g.lineTo(56,170);g.lineTo(36,60);g.closePath();g.fill();g.stroke();g.lineWidth=18;g.beginPath();g.arc(128,110,40,Math.PI*.2,Math.PI*1.3);g.stroke()},
- media:(g,W,H)=>{g.strokeStyle='#e8b84a';g.lineWidth=12;g.beginPath();g.moveTo(30,110);g.bezierCurveTo(80,40,120,170,170,90);g.stroke();g.strokeStyle='#f2f2ee';g.lineWidth=18;[[150,150],[205,150]].forEach(([x,y])=>{g.beginPath();g.moveTo(x-22,y-22);g.lineTo(x+22,y+22);g.moveTo(x+22,y-22);g.lineTo(x-22,y+22);g.stroke()})}};
-function decal(w,h,draw){if(typeof draw==='string')draw=GFX[draw];return new THREE.MeshStandardMaterial({map:canvasTex(256,Math.round(256*h/w),draw),transparent:true,roughness:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})}
-
-/* 身體輪廓（半徑, 高度），以髖關節為 0，單位約為公尺 */
-const PROF={
- m:[[0,-.1],[.1,-.095],[.155,-.06],[.168,0],[.163,.08],[.148,.16],[.15,.22],[.162,.3],[.176,.38],[.186,.44],[.182,.48],[.155,.52],[.11,.555],[.07,.578],[0,.588]],
- f:[[0,-.1],[.11,-.095],[.165,-.05],[.172,0],[.155,.08],[.128,.17],[.13,.22],[.145,.3],[.15,.36],[.148,.42],[.14,.47],[.115,.52],[.075,.555],[.05,.57],[0,.575]]};
-function profile(L,from,to,grow=0){const P=PROF[L.female?'f':'m'].map(([r,y])=>[r*(1+(L.belly&&y>.1&&y<.3?L.belly*Math.sin((y-.1)/.2*Math.PI):0)),y]);
- return P.filter(([r,y])=>y>=from&&y<=to).map(([r,y])=>new THREE.Vector2(r+grow,y))}
-function lathe(pts,mat,gap=0,zs=.62){/* 開口（外套前襟）朝 +z；沒有開口時接縫放在背後 */
- const geo=new THREE.LatheGeometry(pts,40,gap?gap/2:Math.PI,Math.PI*2-gap);const m=new THREE.Mesh(geo,mat);m.scale.z=zs;m.castShadow=true;m.receiveShadow=true;return m}
-const JAW={};
-/* 頭型：把單位球變形成頭骨、下顎與下巴 */
-function headPoint(x,y,z,F,out){let X=x*.08,Y=y*.11,Z=z*.098;
- if(y<0){const t=-y;X*=1-F.jaw*t*t;Z*=1-.12*t*t;if(z>0)Z+=.012*t*z*(1-t*.3);Y*=1+.05*t}
- X*=1+F.cheek*Math.exp(-((y+.3)**2)/.04)*(z>-.2?1:.4);
- if(z<0){Z*=1.06;if(y<-.2)Z*=1-.25*(-.2-y)}
- if(y>.15&&z>.3)Z*=1-.04*(y-.15);
- const ex=Math.abs(x)-.42,ey=y-.08;if(z>.6)Z-=.006*Math.exp(-(ex*ex+ey*ey)/.02);
- return out.set(X,Y,Z)}
-function buildHead(F,mat){const geo=new THREE.SphereGeometry(1,48,36),p=geo.attributes.position,v=new THREE.Vector3();
- for(let i=0;i<p.count;i++){headPoint(p.getX(i),p.getY(i),p.getZ(i),F,v);p.setXYZ(i,v.x,v.y,v.z)}geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.castShadow=true;return m}
-/* 頭髮外殼：沿頭型外推，髮際線以下的頂點收進頭內 */
-function hairShell(F,H,mat){const geo=new THREE.SphereGeometry(1,64,44),p=geo.attributes.position,v=new THREE.Vector3(),sm=t=>t*t*(3-2*t);
- for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);headPoint(x,y,z,F,v);
-  const t=Math.abs(Math.atan2(x,z))/Math.PI;let thr=t<.5?H.front+(H.side-H.front)*sm(t/.5):H.side+(H.back-H.side)*sm((t-.5)/.5);
-  if(H.asym)thr+=H.asym*x*(z>0?1:0);
-  if(y<thr){v.multiplyScalar(.9)}
-  else{const n=v.clone().normalize();let off=H.thick*(H.fade?.25+.75*sm(Math.max(0,Math.min(1,(y-.25)/.45))):1)+H.top*Math.max(0,y)**2+H.noise*(clump(x,y,z)*.8+vhash(x,y,z)*.35)*Math.min(1,(y-thr)*4);
-   if(H.part&&Math.abs(x)<.07&&z>-.2&&y>.4)off-=.006*(1-Math.abs(x)/.07);
-   v.addScaledVector(n,off);if(H.fwd&&y>0&&z>0)v.z+=H.fwd*y*z;if(H.lift&&y>.3&&z>-.2)v.y+=H.lift*(y-.3)*(z+.2);
-   if(H.edge&&y-thr<.08)v.addScaledVector(n,-H.thick*.6*(1-(y-thr)/.08))}
-  p.setXYZ(i,v.x,v.y,v.z)}
- geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.castShadow=true;return m}
-function hairSheet(rt,rb,h,th0,thL,zs,mat,wave=0){const geo=new THREE.CylinderGeometry(rt,rb,h,40,10,true,th0,thL),p=geo.attributes.position;
- for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(x,z),r=Math.hypot(x,z)+wave*Math.sin(y*70+a*5);p.setXYZ(i,Math.sin(a)*r,y,Math.cos(a)*r*zs)}
- geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.castShadow=true;return m}
-/* 眼鏡 */
+/* 眼鏡：模型庫沒有一般眼鏡，所以自己做，掛在頭部骨頭上 */
 function rrect(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
-const lensMat=new THREE.MeshStandardMaterial({color:0xddeeff,transparent:true,opacity:.14,roughness:.05,metalness:.2,depthWrite:false});
-function glasses(G){const g=new THREE.Group(),fm=new THREE.MeshStandardMaterial({color:G.color,roughness:G.metal?.3:.35,metalness:G.metal?.85:.1});
- const W={rect:[.05,.03,.008],browline:[.05,.034,.012],round:[.044,.044,.022],aviator:[.05,.042,.016],roundthick:[.046,.046,.023]}[G.type],tk=G.thick||.0022;
+const lensMat=new THREE.MeshStandardMaterial({color:0xddeeff,transparent:true,opacity:.12,roughness:.05,metalness:.2,depthWrite:false});
+function glasses(G,half){const g=new THREE.Group(),fm=new THREE.MeshStandardMaterial({color:G.color,roughness:.3,metalness:G.metal?.85:.1});
+ const W={rect:[.048,.03,.008],browline:[.048,.034,.012],round:[.043,.043,.0215],aviator:[.05,.042,.016],roundthick:[.045,.045,.0225]}[G.type],tk=G.thick||.002;
  [-1,1].forEach(s=>{const outer=rrect(W[0]+tk*2,W[1]+tk*2,W[2]+tk),inner=rrect(W[0],W[1],W[2]);outer.holes.push(new THREE.Path(inner.getPoints(24).reverse()));
-  const ring=new THREE.Mesh(new THREE.ExtrudeGeometry(outer,{depth:G.depth||.002,bevelEnabled:false,curveSegments:16}),fm);ring.position.set(s*.033,0,0);ring.rotation.y=-s*.06;g.add(ring);
-  const lens=new THREE.Mesh(new THREE.ShapeGeometry(inner,16),lensMat);lens.position.set(s*.033,0,.001);lens.rotation.y=-s*.06;g.add(lens);
-  if(G.type==='browline'){const bar=new THREE.Mesh(new THREE.BoxGeometry(W[0]+.006,.009,.004),new THREE.MeshStandardMaterial({color:0x121214,roughness:.35}));bar.position.set(s*.033,W[1]/2-.002,.002);bar.rotation.y=-s*.06;g.add(bar)}
-  const tm=new THREE.Mesh(new THREE.BoxGeometry(.0025,.003,.105),fm);tm.position.set(s*.066,W[1]*.28,-.05);tm.rotation.y=s*.12;g.add(tm)});
- const br=new THREE.Mesh(new THREE.BoxGeometry(.014,.003,.003),fm);br.position.set(0,W[1]*.25,.001);g.add(br);return g}
-const eyeWhite=new THREE.MeshStandardMaterial({color:0xf1ece4,roughness:.25}),irisMat=new THREE.MeshStandardMaterial({color:0x2a1a12,roughness:.15}),pupilMat=new THREE.MeshBasicMaterial({color:0x050505}),lashMat=new THREE.MeshStandardMaterial({color:0x14100d,roughness:.6});
-const GEO={eye:new THREE.SphereGeometry(.0125,16,12),iris:new THREE.CircleGeometry(.0068,20),pupil:new THREE.CircleGeometry(.003,14),lash:new THREE.TorusGeometry(.0128,.0016,6,16,Math.PI*.9),
- ring:new THREE.RingGeometry(.42,.54,36),finger:new THREE.CapsuleGeometry(.0085,.045,3,8),thumb:new THREE.CapsuleGeometry(.0095,.035,3,8),knee:new THREE.SphereGeometry(.052,14,10)};
-function taper(rt,rb,h,mat,y=-h/2){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,18,3),mat);m.position.y=y;m.castShadow=true;return m}
-
+  const ring=new THREE.Mesh(new THREE.ExtrudeGeometry(outer,{depth:G.depth||.002,bevelEnabled:false,curveSegments:16}),fm);ring.position.set(s*half,0,0);ring.rotation.y=-s*.08;g.add(ring);
+  const lens=new THREE.Mesh(new THREE.ShapeGeometry(inner,16),lensMat);lens.position.set(s*half,0,.001);lens.rotation.y=-s*.08;g.add(lens);
+  if(G.type==='browline'){const bar=new THREE.Mesh(new THREE.BoxGeometry(W[0]+.006,.009,.004),new THREE.MeshStandardMaterial({color:0x121214,roughness:.35}));bar.position.set(s*half,W[1]/2-.002,.002);bar.rotation.y=-s*.08;g.add(bar)}
+  const tm=new THREE.Mesh(new THREE.BoxGeometry(.0025,.003,.1),fm);tm.position.set(s*(half+W[0]/2+tk+.004),W[1]*.25,-.05);tm.rotation.y=s*.06;g.add(tm)});
+ const br=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.006,half*2-W[0]),.003,.003),fm);br.position.set(0,W[1]*.25,.001);g.add(br);return g}
+const ringGeo=new THREE.RingGeometry(.42,.54,36),hitGeo=new THREE.CylinderGeometry(.3,.3,1,10),hitMat=new THREE.MeshBasicMaterial({visible:false});
+const gltfLoader=new THREE.GLTFLoader();
+const CLIPS={idle:'Idle',walk:'Walk',sit:'Sit idle',talk:'Talk with gestures',chat:'Talk',look:'Look around',phone:'Phone call'};
+const animReady=new Promise(res=>gltfLoader.load('models/anim.glb',g=>{const hips=g.scene.getObjectByName('Hips');res({clips:g.animations,hipsY:hips.position.y})},undefined,()=>res(null)));
 function person(r){
- const L=r.look,g=new THREE.Group(),bg=new THREE.Group();g.add(bg);bg.scale.setScalar(L.h||1);
- const skin=skinMat(L.skin),pantsM=cloth(L.pants,L.pantsKind||'denim'),top=cloth(L.top,L.topKind||'cotton'),jacket=L.jacket?cloth(L.jacket,L.jacketKind||'nylon',{side:THREE.DoubleSide}):null,sleeveM=jacket||top;
- const shoeM=new THREE.MeshStandardMaterial({color:LC(L.shoes),roughness:.55}),soleM=new THREE.MeshStandardMaterial({color:LC(L.sole||0xe8e4dc),roughness:.7}),hm=hairMat(L.hair,L.root);
- const W=L.w||1,F=L.female;
- /* 骨架 */
- const hips=new THREE.Group();hips.position.y=.925;bg.add(hips);
- const spine=new THREE.Group();hips.add(spine);
- const torsoW=new THREE.Group();torsoW.scale.set(W,1,W);spine.add(torsoW);
- const pelvis=lathe(profile(L,-.2,.06),pantsM);torsoW.add(pelvis);
- const body=lathe([new THREE.Vector2(F?.17:.166,-.12),...profile(L,-.06,.6,.005)],top);torsoW.add(body);
- if(F){[-1,1].forEach(s=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.052,16,12),top);b.position.set(s*.05,.32,.062);b.scale.set(1,.9,.75);torsoW.add(b)})}
- if(L.jacket){const jk=lathe([new THREE.Vector2(F?.18:.176,-.13),...profile(L,-.06,.56,.016)].map(v=>{v.x*=1.03;return v}),jacket,L.gap||.4,.64);torsoW.add(jk);
-  const col=new THREE.Mesh(new THREE.CylinderGeometry(.068,.092,.06,28,1,true,(L.gap||.4)/2+.15,Math.PI*2-(L.gap||.4)-.3),L.trim?cloth(L.jacket,'nylon',{side:THREE.DoubleSide}):jacket);col.position.y=.575;col.scale.z=.85;torsoW.add(col);
-  if(L.trim){const tm=new THREE.MeshStandardMaterial({color:LC(L.trim),roughness:.6});const tr=new THREE.Mesh(new THREE.TorusGeometry(.08,.004,6,28,Math.PI*2-(L.gap||.4)-.3),tm);tr.rotation.set(Math.PI/2,0,Math.PI/2+(L.gap||.4)/2+.15);tr.position.y=.552;tr.scale.y=.85;torsoW.add(tr)}
-  if(L.zip){const z=new THREE.Mesh(new THREE.BoxGeometry(.006,.5,.004),new THREE.MeshStandardMaterial({color:0x3a3c40,metalness:.7,roughness:.35}));z.position.set(.03,.27,.112);z.rotation.y=.25;torsoW.add(z)}}
- if(L.graphic){const d=new THREE.Mesh(new THREE.PlaneGeometry(.2,.16),decal(.2,.16,L.graphic));d.position.set(0,.33,.113);torsoW.add(d)}
- if(L.emblem){const d=new THREE.Mesh(new THREE.PlaneGeometry(.07,.07),decal(.07,.07,L.emblem));d.position.set(.075,.4,.118);d.rotation.y=.3;torsoW.add(d)}
- if(L.collar){const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.075,.05,24,1,true,.6,Math.PI*2-1.2),cloth(L.collar,'cotton',{side:THREE.DoubleSide}));c.position.y=.585;c.scale.z=.9;torsoW.add(c)}
- if(L.necklace){const pts=[[-.062,.555,-.01],[-.055,.52,.055],[-.03,.47,.088],[0,.455,.098],[.03,.47,.088],[.055,.52,.055],[.062,.555,-.01]].map(a=>new THREE.Vector3(...a));
-  const nm=new THREE.MeshStandardMaterial({color:0xd8dce0,metalness:.95,roughness:.2});for(let i=0;i<=40;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.0035,8,6),nm);b.position.copy(new THREE.CatmullRomCurve3(pts).getPoint(i/40));torsoW.add(b)}
-  const ht=new THREE.Mesh(new THREE.SphereGeometry(.009,12,10),nm);ht.position.set(0,.442,.1);ht.scale.set(1.1,1,.5);torsoW.add(ht)}
- /* 脖子與頭 */
- const neck=taper(F?.05:.057,F?.054:.062,.12,skin,0);neck.position.y=.63;spine.add(neck);
- const hg=new THREE.Group();hg.position.set(0,.648,.008);spine.add(hg);
- const head=buildHead(L.face,skin);head.position.set(0,.065,.008);hg.add(head);const H=head;
- const face=new THREE.Group();face.position.copy(head.position);hg.add(face);
- const eyes=[];
- [-1,1].forEach(s=>{const eg=new THREE.Group();eg.position.set(s*.032,.006,.079);face.add(eg);const w=new THREE.Mesh(GEO.eye,eyeWhite);w.scale.set(1.15,.62,1);eg.add(w);
-  const ir=new THREE.Mesh(GEO.iris,irisMat);ir.position.z=.0122;ir.scale.set(1,.85,1);eg.add(ir);const pu=new THREE.Mesh(GEO.pupil,pupilMat);pu.position.z=.0124;eg.add(pu);
-  const la=new THREE.Mesh(GEO.lash,lashMat);la.position.set(0,.0005,.003);la.rotation.z=Math.PI*.05;la.scale.set(1.2,.85,1);eg.add(la);
-  const lid=new THREE.Mesh(new THREE.SphereGeometry(.0138,16,8,0,Math.PI*2,0,Math.PI*.4),skin);lid.scale.set(1.18,.8,1.02);lid.rotation.x=.12;eg.add(lid);eyes.push(eg);
-  const brow=new THREE.Mesh(new THREE.BoxGeometry(.03,.005,.006),new THREE.MeshStandardMaterial({color:LC(L.brow||L.hair).multiplyScalar(.8),roughness:.8}));brow.position.set(s*.033,.03,.091);brow.rotation.set(-.2,s*-.25,s*-.08);face.add(brow);
-  const ear=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),skin);ear.scale.set(.011,.027,.018);ear.position.set(s*.076*(1+(L.face.cheek||0)*.3),-.002,-.008);ear.rotation.y=s*.35;face.add(ear)});
- const lipM=new THREE.MeshStandardMaterial({color:LC(L.lip||0xc48272),roughness:.45});
- const nose=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),skin);nose.scale.set(.011,.024,.013);nose.position.set(0,-.016,.094);nose.rotation.x=-.25;face.add(nose);
- const tip=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),skin);tip.scale.set(.016,.011,.012);tip.position.set(0,-.04,.097);face.add(tip);
- const ul=new THREE.Mesh(new THREE.SphereGeometry(1,16,8),lipM);ul.scale.set(.02,.0042,.008);ul.position.set(0,-.06,.088);face.add(ul);
- const ll=new THREE.Mesh(new THREE.SphereGeometry(1,16,8),lipM);ll.scale.set(.018,.0055,.0085);ll.position.set(0,-.0685,.086);face.add(ll);
- const ml=new THREE.Mesh(new THREE.BoxGeometry(.03,.0012,.002),new THREE.MeshBasicMaterial({color:0x5a2e28}));ml.position.set(0,-.0638,.0955);face.add(ml);
- /* 頭髮 */
- const hair=new THREE.Group();hair.position.copy(head.position);hg.add(hair);
- hair.add(hairShell(L.face,L.hairStyle,hm));
- if(L.bob){const b=hairSheet(.09,.103,.16,.95,Math.PI*2-1.9,1.2,hm,.004);b.position.set(0,-.03,-.004);hair.add(b)}
- if(L.long){const b=hairSheet(.088,.125,.44,Math.PI/2+.25,Math.PI-.5,1.15,hm,.002);b.position.set(0,-.2,-.03);b.rotation.x=.06;hair.add(b);
-  [-1,1].forEach(s=>{const st=new THREE.Mesh(new THREE.CapsuleGeometry(.022,.3,4,10),hm);st.scale.set(1.25,1,.55);st.position.set(s*.083,-.19,.045);st.rotation.set(-.22,0,s*.05);st.castShadow=true;hair.add(st)})}
- if(L.glasses){const gl=glasses(L.glasses);gl.position.set(0,.007,.1);face.add(gl)}
- if(L.earring){const er=new THREE.Mesh(new THREE.TorusGeometry(.005,.0012,6,12),new THREE.MeshStandardMaterial({color:0xdadde0,metalness:.95,roughness:.2}));er.position.set(.079,-.02,-.004);er.rotation.y=Math.PI/2;face.add(er)}
- /* 手臂與手 */
- const sx=F?.15:.174,sy=F?.455:.47,shoulders=[],elbows=[],wrists=[],fingers=[];
- [-1,1].forEach((s,i)=>{const sh=new THREE.Group();sh.position.set(s*sx*W,sy,0);spine.add(sh);
-  const sl0=L.sleeve||'long',dr=sl0==='wide'&&!L.jacket?.062:sl0==='short'&&!L.jacket?.054:F?.043:.05;const delt=new THREE.Mesh(new THREE.SphereGeometry(dr,16,12),sleeveM);delt.scale.set(1,.85,.95);delt.position.set(s*.004,-.018,0);delt.castShadow=true;sh.add(delt);
-  const sl=L.sleeve||'long',ua=sl==='long'||L.jacket?sleeveM:skin;
-  sh.add(taper(F?.042:.048,F?.034:.04,.29,ua));
-  if(sl!=='long'&&!L.jacket){const wide=sl==='wide';sh.add(taper(wide?.062:.054,wide?.07:.058,wide?.22:.15,top,wide?-.1:-.065))}
-  const el=new THREE.Group();el.position.y=-.29;sh.add(el);
-  const ek=new THREE.Mesh(new THREE.SphereGeometry(F?.035:.041,12,10),ua);el.add(ek);
-  const fa=sl==='long'||L.jacket?sleeveM:skin;el.add(taper(F?.034:.041,F?.027:.031,.25,fa));
-  if(fa!==skin){const cuff=taper(.036,.036,.03,L.trim?new THREE.MeshStandardMaterial({color:LC(L.trim),roughness:.6}):fa,-.23);el.add(cuff)}
-  const wr=new THREE.Group();wr.position.y=-.25;el.add(wr);
-  const palm=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),skin);palm.scale.set(.016,.048,.038);palm.position.y=-.045;palm.castShadow=true;wr.add(palm);
-  const fs=[];for(let k=0;k<4;k++){const kg=new THREE.Group();kg.position.set(0,-.088,.026-k*.017);wr.add(kg);const f=new THREE.Mesh(GEO.finger,skin);f.position.y=-.028;f.scale.setScalar(k===3?.85:1);kg.add(f);fs.push(kg)}
-  const th=new THREE.Group();th.position.set(-s*.008,-.03,.034);th.rotation.set(.5,0,-s*.25);wr.add(th);const tm=new THREE.Mesh(GEO.thumb,skin);tm.position.y=-.024;th.add(tm);
-  shoulders.push(sh);elbows.push(el);wrists.push(wr);fingers.push(fs)});
- if(L.clipboard){const cb=new THREE.Group();cb.position.set(-.012,-.1,.02);cb.rotation.set(0,Math.PI/2,0);wrists[1].add(cb);box(.24,.32,.008,M(0x9a7b52),0,-.08,0,cb,false);box(.2,.27,.002,M(0xf5f2ea),0,-.085,.006,cb,false);box(.06,.03,.012,M(0x8a8f96,{metalness:.7}),0,.07,.004,cb,false)}
- const cup=new THREE.Group();cup.position.set(-.03,-.075,.02);wrists[1].add(cup);cyl(.032,.028,.09,M(0xf4efe6,{roughness:.3}),0,0,0,cup);cup.visible=false;
- /* 腿與鞋 */
- const thighs=[],knees=[],ankles=[];
- [-1,1].forEach(s=>{const th=new THREE.Group();th.position.set(s*.084*W,-.01,0);hips.add(th);th.add(taper(.07*W,.052,.44,pantsM));
-  const kn=new THREE.Group();kn.position.y=-.44;th.add(kn);const kc=new THREE.Mesh(GEO.knee,pantsM);kn.add(kc);kn.add(taper(.054,.04,.42,pantsM));
-  const an=new THREE.Group();an.position.y=-.42;kn.add(an);
-  const shoe=new THREE.Mesh(new THREE.CapsuleGeometry(.043,.16,4,12),shoeM);shoe.rotation.x=Math.PI/2;shoe.scale.set(1,1,.75);shoe.position.set(0,-.035,.045);shoe.castShadow=true;an.add(shoe);
-  const sole=new THREE.Mesh(new THREE.BoxGeometry(.088,.018,.25),soleM);sole.position.set(0,-.057,.045);an.add(sole);
-  thighs.push(th);knees.push(kn);ankles.push(an)});
- const ring=new THREE.Mesh(GEO.ring,new THREE.MeshBasicMaterial({color:0x5fd39a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;g.add(ring);
+ const L=r.look,g=new THREE.Group();
+ const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0x5fd39a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;g.add(ring);
  const lbl=labelSprite(r.name,r.css);g.add(lbl);
- const warn=new THREE.Sprite(new THREE.SpriteMaterial({map:warnTex,depthWrite:false}));warn.scale.set(.9,.28,1);warn.position.y=2.62;warn.visible=false;g.add(warn);
- scene.add(g);
- return {g,bg,body,head,hg,hips,spine,shoulders,elbows,wrists,fingers,thighs,knees,ankles,eyes,cup,ring,lbl,warn,h:L.h||1,pose:null,blink:rnd(1,4)}}
+ const warn=new THREE.Sprite(new THREE.SpriteMaterial({map:warnTex,depthWrite:false}));warn.scale.set(.9,.28,1);warn.position.y=2.57;warn.visible=false;g.add(warn);
+ const body=new THREE.Mesh(hitGeo,hitMat);body.scale.y=1.75;body.position.y=.875;g.add(body);
+ const p={g,ring,lbl,warn,body,head:body,model:null,mixer:null,actions:{},cur:null,bones:{},off:new THREE.Vector3()};
+ gltfLoader.load('models/'+r.id+'.glb',async gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(o.material.map)o.material.map.anisotropy=4}});
+  g.add(m);p.model=m;['Hips','Head','LeftEye','RightEye','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','Spine2','Neck'].forEach(n=>p.bones[n]=m.getObjectByName(n));
+  m.updateMatrixWorld(true);
+  const hd=p.bones.Head,top=m.getObjectByName('HeadTop_End'),v=new THREE.Vector3();top.getWorldPosition(v);g.worldToLocal(v);p.height=v.y;lbl.position.y=v.y+.38;warn.position.y=v.y+.75;body.scale.y=v.y;body.position.y=v.y/2;
+  if(L.glasses&&p.bones.LeftEye){const a=new THREE.Vector3(),b=new THREE.Vector3();p.bones.LeftEye.getWorldPosition(a);p.bones.RightEye.getWorldPosition(b);const half=a.distanceTo(b)/2;
+   const gq=new THREE.Quaternion(),hq=new THREE.Quaternion();g.getWorldQuaternion(gq);hd.getWorldQuaternion(hq);const mid=a.add(b).multiplyScalar(.5);
+   const gl2=glasses(L.glasses,half);hd.add(gl2);gl2.quaternion.copy(hq.invert().multiply(gq));const fwd=new THREE.Vector3(0,0,1).applyQuaternion(gq);mid.addScaledVector(fwd,.022);mid.y-=.002;gl2.position.copy(hd.worldToLocal(mid))}
+  const A=await animReady;if(!A)return;const k=p.bones.Hips.position.y/A.hipsY;p.mixer=new THREE.AnimationMixer(m);
+  for(const key in CLIPS){const src=A.clips.find(c=>c.name.startsWith(CLIPS[key]));if(!src)continue;const c=src.clone();
+   c.tracks.forEach(t=>{if(t.name.endsWith('.position')){const vls=t.values;let ox=0,oz=0;if(key==='sit'){ox=vls[0];oz=vls[2]}for(let i=0;i<vls.length;i+=3){vls[i]=(vls[i]-ox)*k;vls[i+1]*=k;vls[i+2]=(vls[i+2]-oz)*k}}});
+   const a=p.mixer.clipAction(c);a.enabled=true;a.setEffectiveWeight(0);a.play();a.time=Math.random()*c.duration;p.actions[key]=a}
+ },undefined,err=>console.warn('角色模型載入失敗',r.id,err));
+ scene.add(g);return p}
 
-/* 動作：每個狀態算出目標姿勢，再平滑過渡 */
-const POSE_KEYS=['hy','hz','sx','sy','nx','ny','t0','t1','tz','k0','k1','a0','a1','u0','u1','uz0','uz1','e0','e1','ey0','ey1','w0','w1','c0','c1'];
-function targetPose(e,mode,now){const p=e.p,b=e.bob,T={hy:.925,hz:0,sx:0,sy:0,nx:0,ny:0,t0:0,t1:0,tz:0,k0:0,k1:0,a0:0,a1:0,u0:.04,u1:.04,uz0:-.07,uz1:.07,e0:-.12,e1:-.12,ey0:0,ey1:0,w0:0,w1:0,c0:.35,c1:.35};
- const seat=(mode==='sofa'?.53:.525)+.085,breath=Math.sin(now*.0023+b);
- if(mode==='walk'){const ph=e.walkPh,s=Math.sin(ph),c=Math.cos(ph),A=Math.min(.55,.36+speed*.03);
-  T.t0=A*s;T.t1=-A*s;T.k0=.08+.95*Math.max(0,-c)*A/.45;T.k1=.08+.95*Math.max(0,c)*A/.45;T.a0=-T.t0*.35-T.k0*.25+.05;T.a1=-T.t1*.35-T.k1*.25+.05;
-  T.hy=.925-.03*Math.abs(s)-.01;T.sx=.06;T.sy=.07*s;T.ny=-.05*s;T.u0=-.42*s;T.u1=.42*s;T.e0=-.25-.3*Math.max(0,.42*s);T.e1=-.25-.3*Math.max(0,-.42*s);T.c0=T.c1=.6;T.uz0=-.09;T.uz1=.09}
- else if(mode==='stand'||mode==='talk'||mode==='cup'){const w=Math.sin(now*.0007+b);T.t0=.04*w;T.t1=-.03*w;T.k0=.05+.05*Math.max(0,w);T.k1=.05+.05*Math.max(0,-w);T.a0=-.05;T.a1=-.03;T.hy=.92;T.sx=.01*breath;
-  if(mode==='talk'){const g1=Math.sin(now*.0035+b),g2=Math.sin(now*.0021+b*2);T.u1=-.35+.12*g1;T.e1=-1.25+.25*g2;T.ey1=-.3;T.w1=-.8;T.c1=.25;T.u0=-.1;T.e0=-.4+.2*Math.max(0,g2);T.ny=.12*Math.sin(now*.0012+b);T.nx=.06*Math.sin(now*.004+b)}
-  if(mode==='cup'){T.u1=-.25;T.e1=-1.75+.15*Math.max(0,Math.sin(now*.0012+b));T.ey1=-.35;T.w1=-.5;T.c1=.9;T.ny=.15*Math.sin(now*.0009+b)}}
- else{T.hy=seat/p.h;T.hz=-.04;T.t0=T.t1=-1.48;T.tz=.07;T.k0=T.k1=1.32;T.a0=T.a1=.1;
-  if(mode==='type'){const ty=now*.028+b;T.sx=.12+.008*breath;T.nx=.16+.03*Math.sin(now*.0011+b);T.ny=.08*Math.sin(now*.0005+b);
-   T.u0=T.u1=-.42;T.uz0=-.02;T.uz1=.02;T.e0=-1.12+.035*Math.sin(ty);T.e1=-1.12+.035*Math.sin(ty+2.1);T.ey0=.42;T.ey1=-.42;T.w0=-1.45;T.w1=1.45;T.c0=.55+.25*Math.max(0,Math.sin(ty*1.7));T.c1=.55+.25*Math.max(0,Math.sin(ty*1.7+1.3))}
-  else if(mode==='meet'){const g1=Math.sin(now*.0026+b);T.sx=.08;T.u0=T.u1=-.55;T.e0=-1;T.e1=-1-.35*Math.max(0,g1);T.ey0=.5;T.ey1=-.5;T.w0=-1.2;T.w1=1.2;T.ny=.25*Math.sin(now*.0008+b*3);T.nx=.05}
-  else if(mode==='sofa'){T.sx=-.2;T.nx=.05;T.ny=.2*Math.sin(now*.0006+b);T.t0=T.t1=-1.32;T.k0=1.12;T.k1=1.25;T.u0=T.u1=-.2;T.uz0=-.18;T.uz1=.18;T.e0=T.e1=-.75;T.w0=-.9;T.w1=.9}
-  else{T.sx=-.05+.01*breath;T.nx=.04;T.ny=.18*Math.sin(now*.0007+b);T.u0=T.u1=-.28;T.e0=T.e1=-.95;T.ey0=.25;T.ey1=-.25;T.w0=-1.2;T.w1=1.2}}
- return T}
-function posePerson(e,mode,dt,now){const p=e.p,T=targetPose(e,mode,now);if(!p.pose)p.pose=Object.assign({},T);const P=p.pose,k=1-Math.exp(-dt*(mode==='walk'&&p.mode==='walk'?30:7));
- POSE_KEYS.forEach(key=>{P[key]+=(T[key]-P[key])*k});p.mode=mode;
- p.hips.position.y=P.hy;p.hips.position.z=P.hz;p.spine.rotation.x=P.sx;p.spine.rotation.y=P.sy;p.hg.rotation.x=P.nx-P.sx*.6;p.hg.rotation.y=P.ny;
- p.thighs[0].rotation.set(P.t0,0,-P.tz);p.thighs[1].rotation.set(P.t1,0,P.tz);p.knees[0].rotation.x=P.k0;p.knees[1].rotation.x=P.k1;p.ankles[0].rotation.x=P.a0;p.ankles[1].rotation.x=P.a1;
- p.shoulders[0].rotation.set(P.u0,0,P.uz0);p.shoulders[1].rotation.set(P.u1,0,P.uz1);p.elbows[0].rotation.set(P.e0,P.ey0,0);p.elbows[1].rotation.set(P.e1,P.ey1,0);
- p.wrists[0].rotation.y=P.w0;p.wrists[1].rotation.y=P.w1;
- [0,1].forEach(i=>{const s=i?1:-1,c=i?P.c1:P.c0;p.fingers[i].forEach((f,k)=>{f.rotation.z=-s*c*(1+k*.08)})});
- p.cup.visible=mode==='cup';
- p.blink-=dt;const bl=p.blink<0?Math.max(.1,Math.abs(p.blink+.07)/.07):1;if(p.blink<-.14)p.blink=rnd(2,5);p.eyes.forEach(ey=>ey.scale.y=bl)}
+/* 動作：依狀態在動畫片段之間漸變；打字時用兩節 IK 把手放到鍵盤上 */
+const MODE={walk:'walk',type:'sit',sitIdle:'sit',meet:'sit',sofa:'sit',talk:'talk',cup:'look',stand:'idle'};
+const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Vector3(),_d=new THREE.Vector3(),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_q3=new THREE.Quaternion();
+function aimBone(bone,child,target){/* 轉動 bone，讓 bone→child 的方向對準 target */
+ bone.getWorldPosition(_a);child.getWorldPosition(_b);_c.copy(_b).sub(_a).normalize();_d.copy(target).sub(_a).normalize();_q.setFromUnitVectors(_c,_d);
+ bone.getWorldQuaternion(_q2);_q2.premultiply(_q);bone.parent.getWorldQuaternion(_q3);bone.quaternion.copy(_q3.invert().multiply(_q2));bone.updateMatrixWorld(true)}
+const _m4=new THREE.Matrix4(),_S=new THREE.Vector3(),_T=new THREE.Vector3(),_E=new THREE.Vector3(),_ax=new THREE.Vector3(),_pole=new THREE.Vector3();
+function armIK(p,side,target,w){const arm=p.bones[side+'Arm'],fore=p.bones[side+'ForeArm'],hand=p.bones[side+'Hand'];if(!arm)return;
+ const q0=arm.quaternion.clone(),q1=fore.quaternion.clone();
+ arm.getWorldPosition(_S);fore.getWorldPosition(_E);hand.getWorldPosition(_T);const l1=_S.distanceTo(_E),l2=_E.distanceTo(_T);
+ _ax.copy(target).sub(_S);let d=_ax.length();d=Math.min(d,(l1+l2)*.985);_ax.normalize();
+ const ca=(l1*l1+d*d-l2*l2)/(2*l1*d),h=l1*Math.sqrt(Math.max(0,1-ca*ca));
+ /* 手肘朝下、略朝外 */
+ _pole.set(side==='Left'?.35:-.35,-1,-.25).applyQuaternion(p.g.quaternion);_pole.addScaledVector(_ax,-_pole.dot(_ax)).normalize();
+ const elbow=_S.clone().addScaledVector(_ax,l1*ca).addScaledVector(_pole,h),tgt=_S.clone().addScaledVector(_ax,d);
+ aimBone(arm,fore,elbow);aimBone(fore,hand,tgt);
+ if(w<1){const a1=arm.quaternion.clone(),f1=fore.quaternion.clone();arm.quaternion.copy(q0).slerp(a1,w);fore.quaternion.copy(q1).slerp(f1,w)}}
+function posePerson(e,mode,dt,now){const p=e.p;if(!p.mixer)return;
+ const key=p.actions[MODE[mode]]?MODE[mode]:'idle',k=1-Math.exp(-dt*6);
+ for(const n in p.actions){const a=p.actions[n],w=a.getEffectiveWeight(),t=n===key?1:0;a.setEffectiveWeight(Math.abs(t-w)<.01?t:w+(t-w)*k)}
+ p.actions.walk&&(p.actions.walk.timeScale=(1.5+speed*.6)/1.25);
+ /* 坐下時把模型抬到椅面高度 */
+ const sit=MODE[mode]==='sit',ty=sit?(mode==='sofa'?.02:.1):0,tz=mode==='type'?.12:mode==='sofa'?-.02:0;p.off.y+=(ty-p.off.y)*k;p.off.z+=(tz-p.off.z)*k;p.model.position.copy(p.off);
+ p.mixer.update(dt);
+ p.typeW=(p.typeW||0)+((mode==='type'?1:0)-(p.typeW||0))*k;
+ if(p.typeW>.02){p.g.updateMatrixWorld(true);const ph=now*.012+e.bob;
+  ['Left','Right'].forEach((s,i)=>{const sx=i?-1:1;_T.set(sx*.13,.845+.012*Math.max(0,Math.sin(ph*(i?1.3:1)+i*2)),.36+.02*Math.sin(ph*.37+i));p.g.localToWorld(_T);armIK(p,s,_T.clone(),p.typeW);
+   /* 手掌朝下、手指朝前 */
+   const hand=p.bones[s+'Hand'];_m4.makeBasis(_a.set(0,-sx,0),_b.set(0,-.22,.975),_c.set(-sx,0,0));_q.setFromRotationMatrix(_m4).premultiply(p.g.quaternion);hand.parent.getWorldQuaternion(_q3);_q2.copy(_q3.invert().multiply(_q));hand.quaternion.slerp(_q2,p.typeW)});
+  if(p.bones.Neck){p.bones.Neck.rotation.x+=.06*p.typeW}}}
 
 /* ---------- 位置 ---------- */
 const SP={
@@ -570,8 +445,8 @@ const SP={
  sofa:(k,az)=>{const x=[14.2,15.8][k];return {key:'sofa'+k,kind:'break',chain:[V(x,az),V(x,8.85)],face:Math.PI,sit:true,where:'休息區'}},
 };
 const occ=new Set();
-const emps=ROLES.map(r=>{const p=person(r);const e={r,p,spot:null,state:'work',path:[],task:null,idle:0,done:0,timer:0,yaw:0,after:null,pending:null,line:null,bob:rnd(0,6),purpose:'',work:{media:0,eng:0,joint:0}};[p.body,p.head].forEach(m=>{m.userData.emp=e});return e});
-const clickables=[];emps.forEach(e=>clickables.push(e.p.body,e.p.head));
+const emps=ROLES.map(r=>{const p=person(r);const e={r,p,spot:null,state:'work',path:[],task:null,idle:0,done:0,timer:0,yaw:0,after:null,pending:null,line:null,bob:rnd(0,6),purpose:'',work:{media:0,eng:0,joint:0}};p.body.userData.emp=e;return e});
+const clickables=[];emps.forEach(e=>clickables.push(e.p.body));
 const emp=id=>emps[byId[id].i];
 
 /* ---------- 模擬狀態 ---------- */
@@ -795,7 +670,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(follow){const P=follow.p.g.position;const delta=V(P.x,P.z,.9).sub(controls.target).multiplyScalar(Math.min(1,dt*4));controls.target.add(delta);camera.position.add(delta);const off=camera.position.clone().sub(controls.target),L=off.length();if(L>11){off.setLength(L+(11-L)*Math.min(1,dt*1.5));camera.position.copy(controls.target).add(off)}}
  controls.update();renderer.render(scene,camera);
  uiAcc+=dt;if(uiAcc>.25){uiAcc=0;renderTasks();renderTeam();renderKpi();renderTimeline();renderCard()}}
-if(location.hash==='#debug')window.__dbg={camera,controls,emps,scene,stopFollow,person,posePerson,ROLES};$('#loading').style.opacity=0;setTimeout(()=>$('#loading').remove(),700);requestAnimationFrame(frame);
+if(location.hash==='#debug')window.__dbg={camera,controls,emps,scene,stopFollow,startMeeting};$('#loading').style.opacity=0;setTimeout(()=>$('#loading').remove(),700);requestAnimationFrame(frame);
 }
 </script>
 </body>

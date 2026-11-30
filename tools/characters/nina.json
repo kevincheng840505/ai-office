@@ -1,0 +1,38 @@
+{
+ "kind": "ara-character",
+ "version": 1,
+ "params": {
+  "asian": 1,
+  "african": 0,
+  "caucasian": 0,
+  "eyes": "blackbrown",
+  "eyebrows": "eyebrow001",
+  "rig": "game",
+  "restPose": "A",
+  "faceShapes": false,
+  "expression": "neutral",
+  "detail": "medium",
+  "shoes": "sneakers",
+  "hat": "none",
+  "facialHair": "none",
+  "skin": "young_asian_female",
+  "gender": 0,
+  "hairTint": "#ffffff",
+  "ageYears": 24,
+  "weight": 0.38,
+  "muscle": 0.4,
+  "height": 0.56,
+  "hair": "long01",
+  "outfit": "female_casualsuit01",
+  "earrings": "studs",
+  "earringMetal": "silver",
+  "accessories": [
+   "fine_pendant"
+  ],
+  "seed": 77,
+  "modifiers": {
+   "head/head-oval": 0.4
+  },
+  "name": "nina"
+ }
+}
