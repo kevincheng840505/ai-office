@@ -383,7 +383,8 @@ function glasses(G,half){const g=new THREE.Group(),fm=new THREE.MeshStandardMate
 const ringGeo=new THREE.RingGeometry(.42,.54,36),hitGeo=new THREE.CylinderGeometry(.3,.3,1,10),hitMat=new THREE.MeshBasicMaterial({visible:false});
 const gltfLoader=new THREE.GLTFLoader();
 const CLIPS={idle:'Idle',walk:'Walk',sit:'Sit idle',talk:'Talk with gestures',chat:'Talk',look:'Look around',phone:'Phone call'};
-const animReady=new Promise(res=>gltfLoader.load('models/anim.glb',g=>{const hips=g.scene.getObjectByName('Hips');res({clips:g.animations,hipsY:hips.position.y})},undefined,()=>res(null)));
+const modelUrl=n=>(window.MODEL_MAP&&window.MODEL_MAP[n])||'models/'+n+'.glb';
+const animReady=new Promise(res=>gltfLoader.load(modelUrl('anim'),g=>{const hips=g.scene.getObjectByName('Hips');res({clips:g.animations,hipsY:hips.position.y})},undefined,()=>res(null)));
 function person(r){
  const L=r.look,g=new THREE.Group();
  const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0x5fd39a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;g.add(ring);
@@ -391,7 +392,7 @@ function person(r){
  const warn=new THREE.Sprite(new THREE.SpriteMaterial({map:warnTex,depthWrite:false}));warn.scale.set(.9,.28,1);warn.position.y=2.57;warn.visible=false;g.add(warn);
  const body=new THREE.Mesh(hitGeo,hitMat);body.scale.y=1.75;body.position.y=.875;g.add(body);
  const p={g,ring,lbl,warn,body,head:body,model:null,mixer:null,actions:{},cur:null,bones:{},off:new THREE.Vector3()};
- gltfLoader.load('models/'+r.id+'.glb',async gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(o.material.map)o.material.map.anisotropy=4}});
+ gltfLoader.load(modelUrl(r.id),async gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(o.material.map)o.material.map.anisotropy=4}});
   g.add(m);p.model=m;['Hips','Head','LeftEye','RightEye','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','Spine2','Neck'].forEach(n=>p.bones[n]=m.getObjectByName(n));
   m.updateMatrixWorld(true);
   const hd=p.bones.Head,top=m.getObjectByName('HeadTop_End'),v=new THREE.Vector3();top.getWorldPosition(v);g.worldToLocal(v);p.height=v.y;lbl.position.y=v.y+.38;warn.position.y=v.y+.75;body.scale.y=v.y;body.position.y=v.y/2;
