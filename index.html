@@ -173,12 +173,17 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeri
 <div id="card" role="dialog" aria-label="成員資訊"></div>
 <div id="hint">拖曳旋轉 · 滾輪縮放 · 右鍵平移 · 點人物看負載 · 切換「建議分工」比較差異</div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>
+/* 載入失敗時把讀取畫面換成錯誤訊息，不要一直停在讀取中 */
+function loadFail(){const l=document.getElementById('loading');if(l){l.style.opacity=1;l.textContent='載入失敗，請檢查網路後重新整理'}}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="loadFail()"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" onerror="loadFail()"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js" onerror="loadFail()"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js" onerror="loadFail()"></script>
 <script>
 {
+if(!window.THREE||!THREE.OrbitControls||!THREE.GLTFLoader||!THREE.BufferGeometryUtils){loadFail();throw new Error('Three.js 沒有完整載入')}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a), rint=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
 const fmtT=m=>{m=Math.floor(m);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -233,16 +238,22 @@ const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.target.set(narrow?0:1,0,narrow?0:1.5);controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=1.36;controls.minDistance=4;controls.maxDistance=90;
 
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:.04},o));
-function box(w,h,d,mat,x,y,z,parent=scene,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
-function cyl(rt,rb,h,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,20),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+/* 陰影預設關閉，只有角色和主要家具（桌面、椅子、沙發、書櫃、吧台）投影 */
+function box(w,h,d,mat,x,y,z,parent=scene,cast=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+function cyl(rt,rb,h,mat,x,y,z,parent=scene,cast=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,20),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 
 /* 燈光 */
 const hemi=new THREE.HemisphereLight(0x7d8fd6,0x1c140c,.32);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0x9fb2ff,.45);sun.position.set(-18,32,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-26,right:26,top:20,bottom:-20,near:1,far:90});sun.shadow.bias=-.0006;scene.add(sun);
-const lamps=[];
-function lamp(x,z,c=0xffb36b,i=1.1,d=11){const l=new THREE.PointLight(c,i,d,1.6);l.position.set(x,2.9,z);l.userData.base=i;scene.add(l);lamps.push(l)}
+const sun=new THREE.DirectionalLight(0x9fb2ff,.45);sun.position.set(-18,32,16);sun.castShadow=true;sun.shadow.mapSize.setScalar(narrow?512:1024);
+Object.assign(sun.shadow.camera,{left:-26,right:26,top:20,bottom:-20,near:1,far:90});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun);
+/* 全場只有三盞真正的點光源，其餘 lamp() 只在地板畫一圈假光暈 */
+const lamps=[],pools=[];
+[[-7.75,-6.5,0xffc890,1.3,16],[-9.5,7.4,0xffbd80,1.3,14],[11,7.5,0xffc68a,1.2,14]].forEach(([x,z,c,i,d])=>{const l=new THREE.PointLight(c,i,d,1.6);l.position.set(x,2.9,z);l.userData.base=i;scene.add(l);lamps.push(l)});
+const poolTex=canvasTex(64,64,(g,W,H)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(255,255,255,.4)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)});
+const POOL_NIGHT=.32,POOL_DAY=.06,poolMat=new THREE.MeshBasicMaterial({map:poolTex,vertexColors:true,transparent:true,opacity:POOL_NIGHT,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+function lamp(x,z,c=0xffb36b,i=1.1,d=11){const r=d*.35,g=new THREE.PlaneGeometry(r*2,r*2).rotateX(-Math.PI/2).translate(x,.03,z),k=new THREE.Color(c).multiplyScalar(i);
+ g.setAttribute('color',new THREE.Float32BufferAttribute([0,1,2,3].flatMap(()=>k.toArray()),3));pools.push(g)}
 
 /* 底座與地板：共享辦公室，不分區 */
 const FW=36,FD=24;
@@ -257,7 +268,6 @@ const trimMat=new THREE.MeshBasicMaterial({color:0xff7a1a});
 box(FW+1.2,.05,.05,trimMat,0,0,FD/2+.6,scene,false);box(.05,.05,FD+1.2,trimMat,FW/2+.6,0,0,scene,false);
 const groundMat=M(0x0b0f16,{roughness:1});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.7;ground.receiveShadow=true;scene.add(ground);
-const rugs={};
 /* 幾塊中性色地毯，只是讓空間柔和，不代表分區 */
 [[15,7.6,6,4.6,0x6b625a],[9,7,4.6,4.6,0x5d6266]].forEach(([x,z,w,d,c])=>box(w,.02,d,M(c,{roughness:1}),x,.012,z,scene,false));
 
@@ -290,7 +300,7 @@ const screenTex=canvasTex(128,64,(g,W,H)=>{g.fillStyle='#111';g.fillRect(0,0,W,H
 screenTex.wrapT=THREE.RepeatWrapping;
 const hoverables=[];
 function chair(x,z,face,parent=scene){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=face;parent.add(g);
- const cm=M(0x1f2229,{roughness:.6});box(.62,.08,.6,cm,0,.48,0,g);box(.62,.62,.08,cm,0,.82,-.3,g);cyl(.04,.04,.44,railMat,0,.24,0,g);cyl(.28,.28,.04,railMat,0,.03,0,g);return g}
+ const cm=M(0x1f2229,{roughness:.6});box(.62,.08,.6,cm,0,.48,0,g,true);box(.62,.62,.08,cm,0,.82,-.3,g,true);cyl(.04,.04,.44,railMat,0,.24,0,g);cyl(.28,.28,.04,railMat,0,.03,0,g);return g}
 const desks={},seats=[];
 const SEAT_COLOR=0x9fd0ff;
 function seatInfo(x,z,face,chain,screenMat,top,topMat,label,lead){const info={key:'s'+seats.length,x,z,face,chain,screenMat,top,topMat,zone:'共享辦公桌',label,color:0x8fb8ff,lead};seats.push(info);desks[info.key]=info;[top].forEach(m=>{m.userData.hover=info;hoverables.push(m)});return info}
@@ -298,7 +308,7 @@ function seatInfo(x,z,face,chain,screenMat,top,topMat,label,lead){const info={ke
 function desk(x,z,side,chain,label,lead){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  const topMat=M(0xc9a77c,{roughness:.55});
- const top=box(2.4,.08,1.1,topMat,0,.76,0,g);
+ const top=box(2.4,.08,1.1,topMat,0,.76,0,g,true);
  const leg=M(0x22252b);box(.06,.74,1,leg,-1.12,.37,0,g);box(.06,.74,1,leg,1.12,.37,0,g);
  const mon=box(1.1,.62,.05,M(0x111316),0,1.2,side*.3,g);box(.08,.32,.08,leg,0,.94,side*.3,g);
  const screenMat=new THREE.MeshBasicMaterial({map:screenTex,color:SEAT_COLOR});
@@ -307,14 +317,15 @@ function desk(x,z,side,chain,label,lead){
  chair(0,-side*.92,side<0?Math.PI:0,g);
  const info=seatInfo(x,z-side*.92,side<0?Math.PI:0,chain,screenMat,top,topMat,label,lead);[mon,sc].forEach(m=>{m.userData.hover=info;hoverables.push(m)});return info}
 /* 長桌：兩側各三個座位，每位一台筆電 */
+const tubeMat=new THREE.MeshBasicMaterial({color:0xffd9a8});/* 自發光燈管 */
 function longTable(cx,cz,ends){const D=1.5,topMat=M(0xc9a77c,{roughness:.5});
- const top=box(6.4,.08,D,topMat,cx,.76,cz);const leg=M(0x22252b);[-3.05,3.05].forEach(dx=>box(.08,.74,D-.2,leg,cx+dx,.37,cz));
- const lampG=box(5.2,.05,.12,M(0x2a2c31),cx,2.6,cz,scene,false);
+ const top=box(6.4,.08,D,topMat,cx,.76,cz,scene,true);const leg=M(0x22252b);[-3.05,3.05].forEach(dx=>box(.08,.74,D-.2,leg,cx+dx,.37,cz));
+ box(5.2,.05,.12,tubeMat,cx,2.6,cz);
  [-2.2,0,2.2].forEach(dx=>[-1,1].forEach(s=>{const x=cx+dx,zc=cz+s*(D/2+.37),face=s<0?0:Math.PI,kb=cz+s*(D/2-.15);
   chair(x,zc,face);
   const lap=new THREE.Group();lap.position.set(x,.8,kb);lap.rotation.y=face;scene.add(lap);box(.36,.02,.25,M(0x9aa0a8,{metalness:.5,roughness:.35}),0,.01,0,lap);
   const lid=new THREE.Group();lid.position.set(0,.02,.12);lid.rotation.x=-.3;lap.add(lid);box(.36,.24,.012,M(0x9aa0a8,{metalness:.5,roughness:.35}),0,.12,0,lid);
-  const screenMat=new THREE.MeshBasicMaterial({map:screenTex,color:SEAT_COLOR});const sc=new THREE.Mesh(new THREE.PlaneGeometry(.32,.2),screenMat);sc.position.set(0,.12,-.008);sc.rotation.y=Math.PI;lid.add(sc);
+  const screenMat=new THREE.MeshBasicMaterial({map:screenTex,color:SEAT_COLOR});const sc=new THREE.Mesh(new THREE.PlaneGeometry(.32,.2),screenMat);sc.position.set(0,.12,-.008);sc.rotation.y=Math.PI;sc.userData.live=true;lid.add(sc);
   const xe=dx<0?ends[0]:dx>0?ends[1]:(s<0?ends[0]:ends[1]);
   const chain=az=>s>0?[V(x,az),V(x,zc)]:[V(xe,az),V(xe,cz-D/2-1.15),V(x,cz-D/2-1.15),V(x,zc)];
   seatInfo(x,zc,face,chain,screenMat,top,topMat,'長桌座位')}));
@@ -327,33 +338,33 @@ lamp(-3.8,6.1,0xffc890,1,9);
 const LEAD_SEAT={jay:desk(-14.6,8,1,az=>[V(-14.6,az),V(-14.6,7.08)],'CEO 的位子',true),kyle:desk(-12.2,8,1,az=>[V(-12.2,az),V(-12.2,7.08)],'COO 的位子',true)};
 lamp(-13.4,8,0xffb36b,1.2,10);
 /* 雙首長旁的書櫃 */
-{const shelf=M(0x4a3a2c);box(.4,2.2,3.4,shelf,-17.6,1.1,8);for(let y=.5;y<2.2;y+=.55)for(let i=0;i<5;i++)box(.28,.4,.16,M(pick([0xc7533c,0xe0b04a,0x4a7fb5,0x7aa35c,0xd8d0c0])),-17.5,y+.22,6.6+i*.6)}
+{const shelf=M(0x4a3a2c);box(.4,2.2,3.4,shelf,-17.6,1.1,8,scene,true);for(let y=.5;y<2.2;y+=.55)for(let i=0;i<5;i++)box(.28,.4,.16,M(pick([0xc7533c,0xe0b04a,0x4a7fb5,0x7aa35c,0xd8d0c0])),-17.5,y+.22,6.6+i*.6)}
 
 /* 會議室 */
 const meetSeats=[11,12.4,13.8,15.2];
-{const t=box(5.2,.1,2,M(0x4b3b2e,{roughness:.4}),13.1,.78,-7);box(.3,.72,.3,M(0x22252b),13.1,.38,-7);
+{const t=box(5.2,.1,2,M(0x4b3b2e,{roughness:.4}),13.1,.78,-7,scene,true);box(.3,.72,.3,M(0x22252b),13.1,.38,-7);
  const info={key:'meet',top:t,topMat:t.material,zone:'會議室',label:'會議桌',color:0xb38cff};t.userData.hover=info;hoverables.push(t);desks.meet=info;
  meetSeats.forEach(x=>{chair(x,-8.9,0);chair(x,-5.1,Math.PI)});lamp(13.5,-7,0xffd2a0,1.2,11)}
 const meetTex=document.createElement('canvas');meetTex.width=512;meetTex.height=256;
 const meetT=new THREE.CanvasTexture(meetTex);meetT.encoding=THREE.sRGBEncoding;
-const meetScreen=new THREE.Mesh(new THREE.PlaneGeometry(4,2),new THREE.MeshBasicMaterial({map:meetT}));meetScreen.position.set(13.5,1.9,-11.95);scene.add(meetScreen);
+const meetScreen=new THREE.Mesh(new THREE.PlaneGeometry(4,2),new THREE.MeshBasicMaterial({map:meetT}));meetScreen.position.set(13.5,1.9,-11.95);meetScreen.userData.live=true;scene.add(meetScreen);
 function drawMeet(title,sub){const g=meetTex.getContext('2d');g.fillStyle='#120f1f';g.fillRect(0,0,512,256);g.strokeStyle='#b38cff';g.lineWidth=6;g.strokeRect(3,3,506,250);
  g.fillStyle='#e9ddff';g.font=`700 64px ${FONT}`;g.textAlign='center';g.fillText(title,256,120);g.fillStyle='#a593c8';g.font=`500 34px ${FONT}`;g.fillText(sub,256,185);meetT.needsUpdate=true}
 /* 茶水間與休息區 */
-{const wood=M(0x6d5640);box(4.6,.95,.8,M(0x3b3f47),9,.48,10.9);box(4.6,.06,.86,M(0xd8d2c8,{roughness:.3}),9,.98,10.9);
- box(.5,.6,.45,M(0x222),7.6,1.31,10.9);box(1,2.1,.9,M(0xcfd4da,{metalness:.3,roughness:.35}),11.6,1.05,11.2);
- const t=cyl(.8,.8,.06,wood,9,.75,7);cyl(.08,.08,.72,M(0x22252b),9,.37,7);
+{const wood=M(0x6d5640);box(4.6,.95,.8,M(0x3b3f47),9,.48,10.9,scene,true);box(4.6,.06,.86,M(0xd8d2c8,{roughness:.3}),9,.98,10.9);
+ box(.5,.6,.45,M(0x222),7.6,1.31,10.9);box(1,2.1,.9,M(0xcfd4da,{metalness:.3,roughness:.35}),11.6,1.05,11.2,scene,true);
+ const t=cyl(.8,.8,.06,wood,9,.75,7,scene,true);cyl(.08,.08,.72,M(0x22252b),9,.37,7);
  const info={key:'pantry',top:t,topMat:t.material,zone:'茶水間',label:'咖啡桌',color:0xd9a066};t.userData.hover=info;hoverables.push(t);desks.pantry=info;
  [[7.9,6.1],[10.1,6.1],[7.9,7.9],[10.1,7.9]].forEach(([x,z])=>cyl(.22,.22,.5,M(0x8a5a3c),x,.25,z));lamp(9,7,0xffc68a,1,9);
- const sofa=M(0x3e5a4a,{roughness:.9});box(3.4,.45,1,sofa,15,.3,9.1);box(3.4,.7,.3,sofa,15,.7,9.6);box(.3,.6,1,sofa,13.3,.45,9.1);box(.3,.6,1,sofa,16.7,.45,9.1);
+ const sofa=M(0x3e5a4a,{roughness:.9});box(3.4,.45,1,sofa,15,.3,9.1,scene,true);box(3.4,.7,.3,sofa,15,.7,9.6,scene,true);box(.3,.6,1,sofa,13.3,.45,9.1);box(.3,.6,1,sofa,16.7,.45,9.1);
  const ct=box(1.4,.06,.8,wood,15,.45,6.8);box(.1,.42,.1,M(0x22252b),15,.21,6.8);lamp(15,8,0xffb87a,.9,8)}
 /* 閱讀角：兩張單人沙發 */
-const ARMS=[-9.9,-8.1];{const fab=M(0x8a6a52,{roughness:.95});ARMS.forEach(x=>{const g=new THREE.Group();g.position.set(x,0,10.2);scene.add(g);box(.9,.4,.85,fab,0,.25,0,g);box(.9,.6,.2,fab,0,.6,.38,g);box(.16,.55,.85,fab,-.45,.38,0,g);box(.16,.55,.85,fab,.45,.38,0,g)});cyl(.35,.35,.04,M(0xc9a77c),-9,.5,9.2);cyl(.04,.04,.48,M(0x22252b),-9,.25,9.2);lamp(-9,9.6,0xffc890,.7,6)}
+const ARMS=[-9.9,-8.1];{const fab=M(0x8a6a52,{roughness:.95});ARMS.forEach(x=>{const g=new THREE.Group();g.position.set(x,0,10.2);scene.add(g);box(.9,.4,.85,fab,0,.25,0,g,true);box(.9,.6,.2,fab,0,.6,.38,g,true);box(.16,.55,.85,fab,-.45,.38,0,g);box(.16,.55,.85,fab,.45,.38,0,g)});cyl(.35,.35,.04,M(0xc9a77c),-9,.5,9.2);cyl(.04,.04,.48,M(0x22252b),-9,.25,9.2);lamp(-9,9.6,0xffc890,.7,6)}
 /* 站立聊天的高桌 */
-{const t=cyl(.55,.55,.05,M(0xc9a77c,{roughness:.5}),2.5,1.1,7);cyl(.06,.06,1.08,M(0x22252b),2.5,.54,7);cyl(.3,.3,.03,M(0x22252b),2.5,.015,7);lamp(2.5,7,0xffc890,.8,7)}
+{cyl(.55,.55,.05,M(0xc9a77c,{roughness:.5}),2.5,1.1,7,scene,true);cyl(.06,.06,1.08,M(0x22252b),2.5,.54,7);cyl(.3,.3,.03,M(0x22252b),2.5,.015,7);lamp(2.5,7,0xffc890,.8,7)}
 /* 植物 */
 const leaf=M(0x2f6b45,{roughness:.8}),pot=M(0xb7a58e);
-[[-17,-11],[-9.6,-11.2],[2.3,-11.2],[8.4,-11.2],[17.2,2.8],[-17,2.8],[5.6,11],[-2.6,11],[17.2,11.2],[-10.6,3.4],[1.6,3.4],[-11.2,10.6]].forEach(([x,z])=>{cyl(.28,.22,.5,pot,x,.25,z);const s=rnd(.45,.6);[[0,1,0],[.18,.8,.1],[-.15,.85,-.1]].forEach(([a,b,c])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(s,12,10),leaf);m.position.set(x+a,b+s*.4,z+c);m.castShadow=true;scene.add(m)})});
+[[-17,-11],[-9.6,-11.2],[2.3,-11.2],[8.4,-11.2],[17.2,2.8],[-17,2.8],[5.6,11],[-2.6,11],[17.2,11.2],[-10.6,3.4],[1.6,3.4],[-11.2,10.6]].forEach(([x,z])=>{cyl(.28,.22,.5,pot,x,.25,z);const s=rnd(.45,.6);[[0,1,0],[.18,.8,.1],[-.15,.85,-.1]].forEach(([a,b,c])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(s,12,10),leaf);m.position.set(x+a,b+s*.4,z+c);scene.add(m)})});
 
 /* 遠方城市 */
 const buildingMat=M(0x121722,{roughness:1});
@@ -364,6 +375,24 @@ for(let i=0;i<80;i++){const a=rnd(0,Math.PI*2),r=rnd(44,110),w=rnd(3,8),d=rnd(3,
  cityPos.push(px,y,pz);const c=new THREE.Color(pick([0xffd28a,0xffb35c,0xcfe3ff,0xffe7b8]));cityCol.push(c.r,c.g,c.b)}}
 const cityGeo=new THREE.BufferGeometry();cityGeo.setAttribute('position',new THREE.Float32BufferAttribute(cityPos,3));cityGeo.setAttribute('color',new THREE.Float32BufferAttribute(cityCol,3));
 const cityPts=new THREE.Points(cityGeo,new THREE.PointsMaterial({size:.45,vertexColors:true}));scene.add(cityPts);
+
+/* 合併不會動的模型：單色材質把顏色寫進頂點色，再依質感分成霧面／半光／金屬三類；
+   有貼圖、透明或會換色的材質各自合併。可互動的桌面與螢幕（userData.hover／live）保持獨立 */
+(function mergeStatic(){
+ scene.updateMatrixWorld(true);
+ const KIND={matte:M(0xffffff,{vertexColors:true}),satin:M(0xffffff,{vertexColors:true,roughness:.45}),metal:M(0xffffff,{vertexColors:true,roughness:.38,metalness:.45})};
+ const groups=new Map(),olds=[];
+ scene.traverse(o=>{if(!o.isMesh||o.userData.hover||o.userData.live)return;
+  const m=o.material,paint=m.isMeshStandardMaterial&&!m.map&&!m.transparent&&m!==buildingMat&&m!==groundMat;
+  const mat=paint?KIND[m.metalness>=.2?'metal':m.roughness<.6?'satin':'matte']:m,key=mat.uuid+o.castShadow+o.receiveShadow;
+  const g=o.geometry.clone().applyMatrix4(o.matrixWorld);g.clearGroups();
+  if(paint){g.deleteAttribute('uv');const n=g.attributes.position.count,c=new Float32Array(n*3);for(let i=0;i<n;i++)m.color.toArray(c,i*3);g.setAttribute('color',new THREE.BufferAttribute(c,3))}
+  if(!groups.has(key))groups.set(key,{mat,gs:[],cast:o.castShadow,receive:o.receiveShadow});
+  groups.get(key).gs.push(g);olds.push(o)});
+ olds.forEach(o=>{let p=o.parent;p.remove(o);o.geometry.dispose();while(p!==scene&&!p.children.length){const up=p.parent;up.remove(p);p=up}});
+ groups.forEach(G=>{const mesh=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(G.gs),G.mat);mesh.castShadow=G.cast;mesh.receiveShadow=G.receive;scene.add(mesh);G.gs.forEach(g=>g.dispose())});
+})();
+{const m=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(pools),poolMat);m.renderOrder=1;scene.add(m)}
 
 /* ---------- 光線（路線） ---------- */
 const flowTex=canvasTex(128,32,(g,W,H)=>{g.fillStyle='rgba(255,255,255,.22)';g.fillRect(0,8,W,16);const gr=g.createLinearGradient(0,0,W*.6,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=gr;g.beginPath();g.moveTo(0,8);g.lineTo(W*.55,8);g.lineTo(W*.68,16);g.lineTo(W*.55,24);g.lineTo(0,24);g.fill()});
@@ -402,7 +431,9 @@ const ringGeo=new THREE.RingGeometry(.42,.54,36),hitGeo=new THREE.CylinderGeomet
 const gltfLoader=new THREE.GLTFLoader();
 const CLIPS={idle:'Idle',walk:'Walk',sit:'Sit idle',talk:'Talk with gestures',chat:'Talk',look:'Look around',phone:'Phone call'};
 const modelUrl=n=>(window.MODEL_MAP&&window.MODEL_MAP[n])||'models/'+n+'.glb';
-const animReady=new Promise(res=>gltfLoader.load(modelUrl('anim'),g=>res({clips:g.animations,rig:g.scene.getObjectByName('Armature')}),undefined,()=>res(null)));
+/* 模型載入失敗、缺骨架或 30 秒沒回應都顯示錯誤；逾時後才到的模型仍會照常開場 */
+const animReady=new Promise(res=>{const slow=setTimeout(loadFail,30000),bad=err=>{clearTimeout(slow);console.error('角色模型載入失敗',err);loadFail();res(null)};
+ gltfLoader.load(modelUrl('anim'),g=>{const rig=g.scene.getObjectByName('Armature');if(!rig)return bad('找不到 Armature');clearTimeout(slow);res({clips:g.animations,rig})},undefined,bad)});
 /* 卡通材質：三階明暗＋固定粗細的描邊 */
 const toonGrad=(()=>{const t=new THREE.DataTexture(new Uint8Array([85,85,85,255,150,150,150,255,205,205,205,255]),3,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const _tm={};const TM=c=>_tm[c]||(_tm[c]=new THREE.MeshToonMaterial({color:c,gradientMap:toonGrad}));
@@ -486,7 +517,7 @@ function person(r){
   for(const key in CLIPS){const src=A.clips.find(c=>c.name.startsWith(CLIPS[key]));if(!src)continue;const c=src.clone();
    c.tracks=c.tracks.map(t=>t.clone());
    c.tracks.forEach(t=>{if(t.name.endsWith('.position')){const vls=t.values;let ox=0,oz=0;if(key==='sit'){ox=vls[0];oz=vls[2]}
-    const k=key==='sit'?1:LEG,y0=key==='sit'?0:vls[1]*(1-LEG)*0;for(let i=0;i<vls.length;i+=3){vls[i]=(vls[i]-ox)*k;vls[i+1]*=k;vls[i+2]=(vls[i+2]-oz)*k}}});
+    const k=key==='sit'?1:LEG;for(let i=0;i<vls.length;i+=3){vls[i]=(vls[i]-ox)*k;vls[i+1]*=k;vls[i+2]=(vls[i+2]-oz)*k}}});
    const a=p.mixer.clipAction(c);a.enabled=true;a.setEffectiveWeight(0);a.play();a.time=Math.random()*c.duration;p.actions[key]=a}});
  scene.add(g);return p}
 
@@ -544,25 +575,29 @@ const emp=id=>emps[byId[id].i];
 /* ---------- 模擬狀態 ---------- */
 let mode='now',simMin=DAY0,day=1,speed=3,taskSeq=101,dispatchIn=20,meeting=null,pair=null;
 const tasks=[],logs=[],marks=[],packets=[],fired={};
-const runs={now:null,sug:null};
+/* 各模式在第 1 天下班那一刻的指標快照，之後不再變動；daySpeeds 記錄這天用過的模擬速度 */
+const runs={now:null,sug:null};let daySpeeds=new Set([speed]);
 const wclock=()=>(day-1)*(DAY1-DAY0)+(simMin-DAY0);
 function log(msg){logs.unshift({t:simMin,msg});logs.length=Math.min(logs.length,20)}
 function newTask(T,topic){const sug=mode==='sug';
  const stages=T.flow.map(([w,n,h,sw,sh])=>({who:sug&&sw?sw:w,name:n,dur:(sug&&sh?sh:h)*60*.6*(.85+srnd()*.3),chg:sug&&(sw||sh)?true:false}));
  return {id:'#'+(taskSeq++),type:T.k,dept:T.dept,topic:topic||spick(T.topics),stages,si:0,prog:0,status:'排隊',wait:0,created:wclock(),doneAt:null}}
+/* 建議分工多一件自動化維護；用完把亂數種子還原，兩邊後續的任務才會一樣 */
+function pushAuto(){if(mode!=='sug')return;const s=seed;tasks.push(newTask(AUTO));seed=s}
 const cur=t=>t.stages[Math.min(t.si,t.stages.length-1)];
 const whoName=w=>w==='pair'?'COO 與 CEO':byId[w].name;
 const deskChain=id=>emp(id).spot.chain;
 const posOf=id=>{const c=deskChain(id),p=c[c.length-1];return [p.x,p.z]};
 
-function clearWorld(){packets.forEach(p=>{scene.remove(p.line,p.orb);p.line.geometry.dispose()});packets.length=0;emps.forEach(e=>setLine(e,null))}
+function clearWorld(){packets.forEach(p=>{scene.remove(p.line,p.orb);p.line.geometry.dispose();p.orb.material.dispose()});packets.length=0;emps.forEach(e=>setLine(e,null))}
 function resetSim(m){
+ daySpeeds=new Set([speed]);
  clearWorld();mode=m;seed=20261128;simMin=DAY0;day=1;taskSeq=101;dispatchIn=25;meeting=null;pair=null;tasks.length=0;logs.length=0;marks.length=0;for(const k in fired)delete fired[k];occ.clear();
  const free=seats.filter(x=>!x.lead).sort(()=>srnd()-.5);
  emps.forEach(e=>{e.spot=SP.work(LEAD(e.r.id)?LEAD_SEAT[e.r.id]:free.pop(),e.r.az);const s=e.spot.chain[e.spot.chain.length-1];e.p.g.position.set(s.x,0,s.z);e.p.g.rotation.y=e.yaw=e.spot.face;e.state='work';e.task=null;e.path=[];e.after=e.pending=null;e.done=0;e.idle=0;e.work={media:0,eng:0,joint:0};occ.add(e.spot.key)});
  const T=k=>TYPES.find(t=>t.k===k);
  [['球探報告'],['社群貼文'],['業務提案'],['功能開發'],['模型更新'],['數據文章'],['重大決策']].forEach(([k])=>tasks.push(newTask(T(k))));
- if(mode==='sug')tasks.push(newTask(AUTO));
+ pushAuto();
  drawMeet('會議室','空閒中');
  log(mode==='sug'?'切換到建議分工：同一批任務，從頭再跑一次':'現況分工開始：7 位成員就位')}
 
@@ -620,12 +655,17 @@ function startMeeting(){
  meeting={end:simMin+20,who:emps};drawMeet('晨會進行中','09:30 – 09:50 · 7 人');log('會議室：晨會開始（7 人）');
  emps.forEach((e,j)=>{const call=()=>goTo(e,SP.seat(j,e.r.az),'前往晨會');if(e.state==='walk')e.pending=call;else call()})}
 function endMeeting(){const m=meeting;meeting=null;drawMeet('會議室','空閒中');log('晨會結束，大家各自找位子');m.who.forEach(e=>{e.pending=null;if(e.state==='meet'&&!(pair&&pair.who.includes(e)))backToDesk(e)})}
+/* 用 wclock() 計時，跨日也能正常結束；兩人遲遲湊不齊就解散，任務退回排隊並冷卻一段時間再約 */
+const PAIR_GRACE=30,PAIR_COOL=30;
 function tickPair(){
- if(pair){if(simMin>=pair.end&&pair.who.every(e=>e.state==='meet')){const t=pair.t,who=pair.who;pair=null;drawMeet('會議室','空閒中');log(`共同決策完成：「${t.topic}」`);advance(t,'pair');who.forEach(backToDesk)}return}
+ if(pair){const both=pair.who.every(e=>e.state==='meet');
+  if(wclock()>=pair.end&&both){const t=pair.t,who=pair.who;pair=null;drawMeet('會議室','空閒中');log(`共同決策完成：「${t.topic}」`);advance(t,'pair');who.forEach(backToDesk)}
+  else if(wclock()>=pair.end+PAIR_GRACE){const t=pair.t,who=pair.who;pair=null;t.status='排隊';t.pairAfter=wclock()+PAIR_COOL;drawMeet('會議室','空閒中');log(`共同決策逾時：「${t.topic}」兩人沒能同時到場，稍後再約`);who.forEach(e=>{if(e.state==='meet')backToDesk(e)})}
+  return}
  if(meeting)return;
- const t=tasks.find(t=>t.status==='排隊'&&cur(t).who==='pair');if(!t)return;
+ const t=tasks.find(t=>t.status==='排隊'&&cur(t).who==='pair'&&!(t.pairAfter>wclock()));if(!t)return;
  const k=emp('kyle'),j=emp('jay');const free=e=>e.state==='work'&&(!e.task||t.wait>120);
- if(free(k)&&free(j)){t.status='進行中';pair={t,end:simMin+cur(t).dur,who:[k,j]};drawMeet('共同決策',t.topic);log(`COO 與 CEO 進會議室決定「${t.topic}」`);marks.push({m:simMin,c:DEPT.joint.css,label:'共同決策「'+t.topic+'」'});
+ if(free(k)&&free(j)){t.status='進行中';pair={t,end:wclock()+cur(t).dur,who:[k,j]};drawMeet('共同決策',t.topic);log(`COO 與 CEO 進會議室決定「${t.topic}」`);marks.push({m:simMin,c:DEPT.joint.css,label:'共同決策「'+t.topic+'」'});
   [k,j].forEach((e,i)=>goTo(e,SP.seat(i?4:0,e.r.az),'前往共同決策'))}}
 function tickEmp(e,dm){
  if(e.state==='work'){
@@ -682,17 +722,18 @@ function renderTeam(){emps.forEach((e,i)=>{const k=stKey(e),L=loadOf(e.r.id),R=r
  R.m.style.width=(L.by.media/CAP*100/sc*100)+'%';R.g.style.width=(L.by.eng/CAP*100/sc*100)+'%';R.j.style.width=(L.by.joint/CAP*100/sc*100)+'%';
  R.lv.textContent=Math.round(L.pct)+'% · '+fmtH(L.tot);R.lv.className='lv'+(L.pct>100?' hot':L.pct>70?' warm':'');
  e.p.warn.visible=L.pct>100})}
-function renderKpi(){const m=metrics();runs[mode]=m;
+const runState=m=>runs[m]?'已跑完':mode===m&&day===1?'跑到 '+fmtT(simMin):'還沒跑';
+function renderKpi(){const m=metrics();
  $('#modeName').textContent=mode==='sug'?'建議分工':'現況分工';
  $('#kDone').textContent=m.done;$('#kLead').textContent=m.lead==null?'–':fmtH(m.lead);
  $('#kStuck').textContent=m.stuck;$('#kStuck').className=m.stuck>2?'bad':'';
  $('#kNeck').textContent=m.neck?m.neck.name:'無';$('#kNeck').className=m.neck?'bad':'';
  const a=runs.now,b=runs.sug;
- if(!a||!b){$('#cmp').innerHTML=`<p class="tip2">先讓「現況分工」跑一陣子，再按上方的「建議分工」。兩邊會用同一批任務各跑一次，這裡就會並排比較。</p>`;$('#cmpNote').textContent='';return}
+ if(!a||!b){$('#cmp').innerHTML=`<p class="tip2">兩邊各跑完第 1 天（09:00–19:00）才會並排比較，用的是同一批任務。中途切換會從頭開始，跑完的那邊會保留結果。</p><p class="tip2">現況分工：${runState('now')}<br>建議分工：${runState('sug')}</p>`;$('#cmpNote').textContent='';return}
  const row=(n,x,y,better,f)=>{const gx=better==='low'?x<y:x>y,gy=better==='low'?y<x:y>x;return `<tr><td>${n}</td><td class="${gx?'good':''}">${f(x)}</td><td class="${gy?'good':''}">${f(y)}</td></tr>`};
  const id=v=>v==null?'–':v,h=v=>v==null?'–':fmtH(v),pc=v=>Math.round(v)+'%';
- $('#cmpNote').textContent='各跑了 '+fmtH(a.elapsed)+' / '+fmtH(b.elapsed);
- $('#cmp').innerHTML=`<table class="cmp"><thead><tr><th></th><th>現況</th><th>建議</th></tr></thead><tbody>${row('完成任務',a.done,b.done,'high',id)}${row('平均交付',a.lead??99999,b.lead??99999,'low',v=>v===99999?'–':fmtH(v))}${row('卡關中',a.stuck,b.stuck,'low',id)}${row('最高負載',a.hp,b.hp,'low',pc)}<tr><td>最大瓶頸</td><td>${a.neck?a.neck.name:'無'}</td><td>${b.neck?b.neck.name:'無'}</td></tr></tbody></table><p class="tip2">跑的時間越接近，比較越公平。綠色代表比較好的一邊。</p>`}
+ $('#cmpNote').textContent='第 1 天下班時';
+ $('#cmp').innerHTML=`<table class="cmp"><thead><tr><th></th><th>現況</th><th>建議</th></tr></thead><tbody>${row('完成任務',a.done,b.done,'high',id)}${row('平均交付',a.lead??99999,b.lead??99999,'low',v=>v===99999?'–':fmtH(v))}${row('卡關中',a.stuck,b.stuck,'low',id)}${row('最高負載',a.hp,b.hp,'low',pc)}<tr><td>最大瓶頸</td><td>${a.neck?a.neck.name:'無'}</td><td>${b.neck?b.neck.name:'無'}</td></tr></tbody></table><p class="tip2">綠色代表比較好的一邊。成員休息有隨機成分，每次跑會略有出入。${a.speeds===b.speeds?'':`<br><span style="color:var(--warn)">兩邊的模擬速度不同（現況 ${a.speeds}，建議 ${b.speeds}），走路與交接佔的時間會不一樣，用同一個速度重跑比較準。</span>`}</p>`}
 const pc=m=>((m-DAY0)/(DAY1-DAY0)*100).toFixed(2)+'%';
 function renderTimeline(){
  $('#clock').textContent=fmtT(simMin);$('#day').textContent=`第 ${day} 天 · ${mode==='sug'?'建議分工':'現況分工'}`;
@@ -722,14 +763,14 @@ const fb=$('#followBtn');
 function startFollow(e){follow=e;followPending=false;fb.classList.add('on');fb.textContent='停止跟拍（'+e.r.name+'）'}
 function stopFollow(){follow=null;followPending=false;fb.classList.remove('on');fb.textContent='跟拍'}
 fb.onclick=()=>{if(follow||followPending)return stopFollow();const w=emps.find(e=>e.state==='walk');if(w)startFollow(w);else{followPending=true;fb.classList.add('on');fb.textContent='等待下一位起身…'}};
-document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;if(day===1)daySpeeds.add(speed);document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b))});
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{if(b.dataset.m===mode)return;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));resetSim(b.dataset.m);uiAcc=1});
 $('#mTask').onclick=()=>{$('#left').classList.toggle('open');$('#right').classList.remove('open')};
 $('#mTeam').onclick=()=>{$('#right').classList.toggle('open');$('#left').classList.remove('open')};
 let isDay=false;
 function setMode(d){isDay=d;const bg=d?0xb9d3e8:0x0a0e16;scene.background.set(bg);scene.fog.color.set(bg);
  hemi.intensity=d?.95:.32;hemi.color.set(d?0xe4f0ff:0x7d8fd6);hemi.groundColor.set(d?0x6b5a45:0x1c140c);
- sun.color.set(d?0xfff1dc:0x9fb2ff);sun.intensity=d?1.6:.45;lamps.forEach(l=>l.intensity=d?.25:l.userData.base);
+ sun.color.set(d?0xfff1dc:0x9fb2ff);sun.intensity=d?1.6:.45;lamps.forEach(l=>l.intensity=d?.25:l.userData.base);poolMat.opacity=d?POOL_DAY:POOL_NIGHT;
  paneMat.map=d?dayTex:nightTex;paneMat.needsUpdate=true;cityPts.visible=!d;buildingMat.color.set(d?0x9aa6b6:0x121722);groundMat.color.set(d?0x8e9b86:0x0b0f16);
  renderer.toneMappingExposure=d?.95:1.1;[walkLineMat,...Object.values(deptMat)].forEach(m=>{m.blending=d?THREE.NormalBlending:THREE.AdditiveBlending;m.needsUpdate=true});$('#dayBtn').textContent=d?'夜晚':'白天'}
 $('#dayBtn').onclick=()=>setMode(!isDay);
@@ -737,7 +778,7 @@ $('#dayBtn').onclick=()=>setMode(!isDay);
 /* 滑過與點擊 */
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let hovered=null,downAt=null;const tip=$('#tip');
 function hit(ev,list){const r=renderer.domElement.getBoundingClientRect();ptr.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);return ray.intersectObjects(list,false)[0]}
-function setHover(info){if(hovered===info)return;if(hovered){hovered.topMat.emissive.set(0);const rg=rugs[hovered.key];if(rg)rg.material.emissive.set(0)}hovered=info;if(info){info.topMat.emissive.set(info.color).multiplyScalar(.45);const rg=rugs[info.key];if(rg)rg.material.emissive.set(info.color).multiplyScalar(.12)}}
+function setHover(info){if(hovered===info)return;if(hovered){hovered.topMat.emissive.set(0)}hovered=info;if(info)info.topMat.emissive.set(info.color).multiplyScalar(.45)}
 function showTip(ev,txt){tip.style.display='block';tip.textContent=txt;tip.style.left=ev.clientX+14+'px';tip.style.top=ev.clientY+12+'px'}
 renderer.domElement.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse')return;const pe=hit(ev,clickables);
  if(pe){renderer.domElement.style.cursor='pointer';setHover(null);const e=pe.object.userData.emp;showTip(ev,`${e.r.name} · ${e.r.title} · ${stLabel(e)} · 負載 ${Math.round(loadOf(e.r.id).pct)}%`);return}
@@ -755,7 +796,7 @@ resetSim('now');
 let last=performance.now(),uiAcc=1;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const dm=dt*speed;
  simMin+=dm;
- if(simMin>=DAY1){simMin=DAY0;day++;marks.length=0;for(const k in fired)delete fired[k];tasks.splice(0,tasks.length,...tasks.filter(t=>t.status!=='完成'||t.doneAt>wclock()-600));if(mode==='sug')tasks.push(newTask(AUTO));log(`第 ${day} 天開始，昨天沒做完的工作順延`)}
+ if(simMin>=DAY1){simMin=DAY1;if(day===1)runs[mode]=Object.assign(metrics(),{speeds:[...daySpeeds].sort((a,b)=>a-b).map(s=>'×'+s).join('、')});simMin=DAY0;day++;marks.length=0;for(const k in fired)delete fired[k];tasks.splice(0,tasks.length,...tasks.filter(t=>t.status!=='完成'||t.doneAt>wclock()-600));pushAuto();log(`第 ${day} 天開始，昨天沒做完的工作順延`)}
  const fk=day+'晨會';if(!fired[fk]&&simMin>=570&&simMin<590&&!meeting&&!pair){fired[fk]=1;startMeeting()}
  if(meeting&&simMin>=meeting.end)endMeeting();
  tickPair();
@@ -763,7 +804,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  dispatchIn-=dm;if(dispatchIn<=0){dispatchIn=55+srnd()*45;dispatch()}
  emps.forEach(e=>{tickEmp(e,dm);moveEmp(e,dt,now)});
  for(let i=packets.length-1;i>=0;i--){const p=packets[i];p.d+=dt*(4+speed*.8);let j=1;while(j<p.cum.length-1&&p.cum[j]<p.d)j++;const a=p.pts[j-1],b=p.pts[j],f=Math.min(1,(p.d-p.cum[j-1])/Math.max(1e-4,p.cum[j]-p.cum[j-1]));
-  p.orb.position.set(a.x+(b.x-a.x)*f,.5+Math.sin(now*.01)*.06,a.z+(b.z-a.z)*f);if(p.d>=p.len){scene.remove(p.line,p.orb);p.line.geometry.dispose();packets.splice(i,1);p.done()}}
+  p.orb.position.set(a.x+(b.x-a.x)*f,.5+Math.sin(now*.01)*.06,a.z+(b.z-a.z)*f);if(p.d>=p.len){scene.remove(p.line,p.orb);p.line.geometry.dispose();p.orb.material.dispose();packets.splice(i,1);p.done()}}
  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=dt;const s=1+p.t*4;p.m.scale.set(s,s,s);p.m.material.opacity=Math.max(0,1-p.t/1.1);if(p.t>1.1){scene.remove(p.m);p.m.material.dispose();pulses.splice(i,1)}}
  flowTex.offset.x-=dt*(1.2+speed*.25);
  seats.forEach(s=>s.screenMat.color.setHex(0x1c2026));emps.forEach(e=>{const d=e.spot.seat;if(!d||e.state!=='work')return;const on=!!e.task;d.screenMat.color.set(on?DEPT[e.task.dept].hex:e.r.color);if(!on)d.screenMat.color.multiplyScalar(.35)});
@@ -771,7 +812,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(follow){const P=follow.p.g.position;const delta=V(P.x,P.z,.9).sub(controls.target).multiplyScalar(Math.min(1,dt*4));controls.target.add(delta);camera.position.add(delta);const off=camera.position.clone().sub(controls.target),L=off.length();if(L>11){off.setLength(L+(11-L)*Math.min(1,dt*1.5));camera.position.copy(controls.target).add(off)}}
  controls.update();renderer.render(scene,camera);
  uiAcc+=dt;if(uiAcc>.25){uiAcc=0;renderTasks();renderTeam();renderKpi();renderTimeline();renderCard()}}
-if(location.hash==='#debug')window.__dbg={camera,controls,emps,scene,stopFollow,startMeeting,SP,goTo,renderer};$('#loading').style.opacity=0;setTimeout(()=>$('#loading').remove(),700);requestAnimationFrame(frame);
+if(location.hash==='#debug')window.__dbg={camera,controls,emps,scene,stopFollow,startMeeting,SP,goTo,renderer};
+animReady.then(A=>{if(!A)return;last=performance.now();requestAnimationFrame(frame);$('#loading').style.opacity=0;setTimeout(()=>$('#loading').remove(),700)});
 }
 </script>
 </body>

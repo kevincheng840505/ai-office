@@ -139,4 +139,6 @@ def process(src,dst,name):
     total=12+8+len(js)+8+len(out)
     open(dst,'wb').write(b'glTF'+struct.pack('<II',2,total)+struct.pack('<I',len(js))+b'JSON'+js+struct.pack('<I',len(out))+b'BIN\0'+bytes(out))
     print(name,round(total/1e6,2),'MB')
-if __name__=='__main__': process(sys.argv[1],sys.argv[2],sys.argv[3])
+if __name__=='__main__':
+    if len(sys.argv)<4: sys.exit('用法：python3 postprocess_glb.py <輸入.glb> <輸出.glb> <名稱>')
+    process(sys.argv[1],sys.argv[2],sys.argv[3])
