@@ -655,12 +655,17 @@ function startMeeting(){
  meeting={end:simMin+20,who:emps};drawMeet('晨會進行中','09:30 – 09:50 · 7 人');log('會議室：晨會開始（7 人）');
  emps.forEach((e,j)=>{const call=()=>goTo(e,SP.seat(j,e.r.az),'前往晨會');if(e.state==='walk')e.pending=call;else call()})}
 function endMeeting(){const m=meeting;meeting=null;drawMeet('會議室','空閒中');log('晨會結束，大家各自找位子');m.who.forEach(e=>{e.pending=null;if(e.state==='meet'&&!(pair&&pair.who.includes(e)))backToDesk(e)})}
+/* 用 wclock() 計時，跨日也能正常結束；兩人遲遲湊不齊就解散，任務退回排隊並冷卻一段時間再約 */
+const PAIR_GRACE=30,PAIR_COOL=30;
 function tickPair(){
- if(pair){if(simMin>=pair.end&&pair.who.every(e=>e.state==='meet')){const t=pair.t,who=pair.who;pair=null;drawMeet('會議室','空閒中');log(`共同決策完成：「${t.topic}」`);advance(t,'pair');who.forEach(backToDesk)}return}
+ if(pair){const both=pair.who.every(e=>e.state==='meet');
+  if(wclock()>=pair.end&&both){const t=pair.t,who=pair.who;pair=null;drawMeet('會議室','空閒中');log(`共同決策完成：「${t.topic}」`);advance(t,'pair');who.forEach(backToDesk)}
+  else if(wclock()>=pair.end+PAIR_GRACE){const t=pair.t,who=pair.who;pair=null;t.status='排隊';t.pairAfter=wclock()+PAIR_COOL;drawMeet('會議室','空閒中');log(`共同決策逾時：「${t.topic}」兩人沒能同時到場，稍後再約`);who.forEach(e=>{if(e.state==='meet')backToDesk(e)})}
+  return}
  if(meeting)return;
- const t=tasks.find(t=>t.status==='排隊'&&cur(t).who==='pair');if(!t)return;
+ const t=tasks.find(t=>t.status==='排隊'&&cur(t).who==='pair'&&!(t.pairAfter>wclock()));if(!t)return;
  const k=emp('kyle'),j=emp('jay');const free=e=>e.state==='work'&&(!e.task||t.wait>120);
- if(free(k)&&free(j)){t.status='進行中';pair={t,end:simMin+cur(t).dur,who:[k,j]};drawMeet('共同決策',t.topic);log(`COO 與 CEO 進會議室決定「${t.topic}」`);marks.push({m:simMin,c:DEPT.joint.css,label:'共同決策「'+t.topic+'」'});
+ if(free(k)&&free(j)){t.status='進行中';pair={t,end:wclock()+cur(t).dur,who:[k,j]};drawMeet('共同決策',t.topic);log(`COO 與 CEO 進會議室決定「${t.topic}」`);marks.push({m:simMin,c:DEPT.joint.css,label:'共同決策「'+t.topic+'」'});
   [k,j].forEach((e,i)=>goTo(e,SP.seat(i?4:0,e.r.az),'前往共同決策'))}}
 function tickEmp(e,dm){
  if(e.state==='work'){
