@@ -575,12 +575,15 @@ const emp=id=>emps[byId[id].i];
 /* ---------- 模擬狀態 ---------- */
 let mode='now',simMin=DAY0,day=1,speed=3,taskSeq=101,dispatchIn=20,meeting=null,pair=null;
 const tasks=[],logs=[],marks=[],packets=[],fired={};
-const runs={now:null,sug:null};
+/* 各模式在第 1 天下班那一刻的指標快照，之後不再變動；daySpeeds 記錄這天用過的模擬速度 */
+const runs={now:null,sug:null};let daySpeeds=new Set([speed]);
 const wclock=()=>(day-1)*(DAY1-DAY0)+(simMin-DAY0);
 function log(msg){logs.unshift({t:simMin,msg});logs.length=Math.min(logs.length,20)}
 function newTask(T,topic){const sug=mode==='sug';
  const stages=T.flow.map(([w,n,h,sw,sh])=>({who:sug&&sw?sw:w,name:n,dur:(sug&&sh?sh:h)*60*.6*(.85+srnd()*.3),chg:sug&&(sw||sh)?true:false}));
  return {id:'#'+(taskSeq++),type:T.k,dept:T.dept,topic:topic||spick(T.topics),stages,si:0,prog:0,status:'排隊',wait:0,created:wclock(),doneAt:null}}
+/* 建議分工多一件自動化維護；用完把亂數種子還原，兩邊後續的任務才會一樣 */
+function pushAuto(){if(mode!=='sug')return;const s=seed;tasks.push(newTask(AUTO));seed=s}
 const cur=t=>t.stages[Math.min(t.si,t.stages.length-1)];
 const whoName=w=>w==='pair'?'COO 與 CEO':byId[w].name;
 const deskChain=id=>emp(id).spot.chain;
@@ -588,12 +591,13 @@ const posOf=id=>{const c=deskChain(id),p=c[c.length-1];return [p.x,p.z]};
 
 function clearWorld(){packets.forEach(p=>{scene.remove(p.line,p.orb);p.line.geometry.dispose();p.orb.material.dispose()});packets.length=0;emps.forEach(e=>setLine(e,null))}
 function resetSim(m){
+ daySpeeds=new Set([speed]);
  clearWorld();mode=m;seed=20261128;simMin=DAY0;day=1;taskSeq=101;dispatchIn=25;meeting=null;pair=null;tasks.length=0;logs.length=0;marks.length=0;for(const k in fired)delete fired[k];occ.clear();
  const free=seats.filter(x=>!x.lead).sort(()=>srnd()-.5);
  emps.forEach(e=>{e.spot=SP.work(LEAD(e.r.id)?LEAD_SEAT[e.r.id]:free.pop(),e.r.az);const s=e.spot.chain[e.spot.chain.length-1];e.p.g.position.set(s.x,0,s.z);e.p.g.rotation.y=e.yaw=e.spot.face;e.state='work';e.task=null;e.path=[];e.after=e.pending=null;e.done=0;e.idle=0;e.work={media:0,eng:0,joint:0};occ.add(e.spot.key)});
  const T=k=>TYPES.find(t=>t.k===k);
  [['球探報告'],['社群貼文'],['業務提案'],['功能開發'],['模型更新'],['數據文章'],['重大決策']].forEach(([k])=>tasks.push(newTask(T(k))));
- if(mode==='sug')tasks.push(newTask(AUTO));
+ pushAuto();
  drawMeet('會議室','空閒中');
  log(mode==='sug'?'切換到建議分工：同一批任務，從頭再跑一次':'現況分工開始：7 位成員就位')}
 
@@ -713,17 +717,18 @@ function renderTeam(){emps.forEach((e,i)=>{const k=stKey(e),L=loadOf(e.r.id),R=r
  R.m.style.width=(L.by.media/CAP*100/sc*100)+'%';R.g.style.width=(L.by.eng/CAP*100/sc*100)+'%';R.j.style.width=(L.by.joint/CAP*100/sc*100)+'%';
  R.lv.textContent=Math.round(L.pct)+'% · '+fmtH(L.tot);R.lv.className='lv'+(L.pct>100?' hot':L.pct>70?' warm':'');
  e.p.warn.visible=L.pct>100})}
-function renderKpi(){const m=metrics();runs[mode]=m;
+const runState=m=>runs[m]?'已跑完':mode===m&&day===1?'跑到 '+fmtT(simMin):'還沒跑';
+function renderKpi(){const m=metrics();
  $('#modeName').textContent=mode==='sug'?'建議分工':'現況分工';
  $('#kDone').textContent=m.done;$('#kLead').textContent=m.lead==null?'–':fmtH(m.lead);
  $('#kStuck').textContent=m.stuck;$('#kStuck').className=m.stuck>2?'bad':'';
  $('#kNeck').textContent=m.neck?m.neck.name:'無';$('#kNeck').className=m.neck?'bad':'';
  const a=runs.now,b=runs.sug;
- if(!a||!b){$('#cmp').innerHTML=`<p class="tip2">先讓「現況分工」跑一陣子，再按上方的「建議分工」。兩邊會用同一批任務各跑一次，這裡就會並排比較。</p>`;$('#cmpNote').textContent='';return}
+ if(!a||!b){$('#cmp').innerHTML=`<p class="tip2">兩邊各跑完第 1 天（09:00–19:00）才會並排比較，用的是同一批任務。中途切換會從頭開始，跑完的那邊會保留結果。</p><p class="tip2">現況分工：${runState('now')}<br>建議分工：${runState('sug')}</p>`;$('#cmpNote').textContent='';return}
  const row=(n,x,y,better,f)=>{const gx=better==='low'?x<y:x>y,gy=better==='low'?y<x:y>x;return `<tr><td>${n}</td><td class="${gx?'good':''}">${f(x)}</td><td class="${gy?'good':''}">${f(y)}</td></tr>`};
  const id=v=>v==null?'–':v,h=v=>v==null?'–':fmtH(v),pc=v=>Math.round(v)+'%';
- $('#cmpNote').textContent='各跑了 '+fmtH(a.elapsed)+' / '+fmtH(b.elapsed);
- $('#cmp').innerHTML=`<table class="cmp"><thead><tr><th></th><th>現況</th><th>建議</th></tr></thead><tbody>${row('完成任務',a.done,b.done,'high',id)}${row('平均交付',a.lead??99999,b.lead??99999,'low',v=>v===99999?'–':fmtH(v))}${row('卡關中',a.stuck,b.stuck,'low',id)}${row('最高負載',a.hp,b.hp,'low',pc)}<tr><td>最大瓶頸</td><td>${a.neck?a.neck.name:'無'}</td><td>${b.neck?b.neck.name:'無'}</td></tr></tbody></table><p class="tip2">跑的時間越接近，比較越公平。綠色代表比較好的一邊。</p>`}
+ $('#cmpNote').textContent='第 1 天下班時';
+ $('#cmp').innerHTML=`<table class="cmp"><thead><tr><th></th><th>現況</th><th>建議</th></tr></thead><tbody>${row('完成任務',a.done,b.done,'high',id)}${row('平均交付',a.lead??99999,b.lead??99999,'low',v=>v===99999?'–':fmtH(v))}${row('卡關中',a.stuck,b.stuck,'low',id)}${row('最高負載',a.hp,b.hp,'low',pc)}<tr><td>最大瓶頸</td><td>${a.neck?a.neck.name:'無'}</td><td>${b.neck?b.neck.name:'無'}</td></tr></tbody></table><p class="tip2">綠色代表比較好的一邊。成員休息有隨機成分，每次跑會略有出入。${a.speeds===b.speeds?'':`<br><span style="color:var(--warn)">兩邊的模擬速度不同（現況 ${a.speeds}，建議 ${b.speeds}），走路與交接佔的時間會不一樣，用同一個速度重跑比較準。</span>`}</p>`}
 const pc=m=>((m-DAY0)/(DAY1-DAY0)*100).toFixed(2)+'%';
 function renderTimeline(){
  $('#clock').textContent=fmtT(simMin);$('#day').textContent=`第 ${day} 天 · ${mode==='sug'?'建議分工':'現況分工'}`;
@@ -753,7 +758,7 @@ const fb=$('#followBtn');
 function startFollow(e){follow=e;followPending=false;fb.classList.add('on');fb.textContent='停止跟拍（'+e.r.name+'）'}
 function stopFollow(){follow=null;followPending=false;fb.classList.remove('on');fb.textContent='跟拍'}
 fb.onclick=()=>{if(follow||followPending)return stopFollow();const w=emps.find(e=>e.state==='walk');if(w)startFollow(w);else{followPending=true;fb.classList.add('on');fb.textContent='等待下一位起身…'}};
-document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;if(day===1)daySpeeds.add(speed);document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b))});
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{if(b.dataset.m===mode)return;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));resetSim(b.dataset.m);uiAcc=1});
 $('#mTask').onclick=()=>{$('#left').classList.toggle('open');$('#right').classList.remove('open')};
 $('#mTeam').onclick=()=>{$('#right').classList.toggle('open');$('#left').classList.remove('open')};
@@ -786,7 +791,7 @@ resetSim('now');
 let last=performance.now(),uiAcc=1;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const dm=dt*speed;
  simMin+=dm;
- if(simMin>=DAY1){simMin=DAY0;day++;marks.length=0;for(const k in fired)delete fired[k];tasks.splice(0,tasks.length,...tasks.filter(t=>t.status!=='完成'||t.doneAt>wclock()-600));if(mode==='sug')tasks.push(newTask(AUTO));log(`第 ${day} 天開始，昨天沒做完的工作順延`)}
+ if(simMin>=DAY1){simMin=DAY1;if(day===1)runs[mode]=Object.assign(metrics(),{speeds:[...daySpeeds].sort((a,b)=>a-b).map(s=>'×'+s).join('、')});simMin=DAY0;day++;marks.length=0;for(const k in fired)delete fired[k];tasks.splice(0,tasks.length,...tasks.filter(t=>t.status!=='完成'||t.doneAt>wclock()-600));pushAuto();log(`第 ${day} 天開始，昨天沒做完的工作順延`)}
  const fk=day+'晨會';if(!fired[fk]&&simMin>=570&&simMin<590&&!meeting&&!pair){fired[fk]=1;startMeeting()}
  if(meeting&&simMin>=meeting.end)endMeeting();
  tickPair();
