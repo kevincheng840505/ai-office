@@ -313,7 +313,7 @@ function longTable(cx,cz,ends){const D=1.5,topMat=M(0xc9a77c,{roughness:.5});
   chair(x,zc,face);
   const lap=new THREE.Group();lap.position.set(x,.8,kb);lap.rotation.y=face;scene.add(lap);box(.36,.02,.25,M(0x9aa0a8,{metalness:.5,roughness:.35}),0,.01,0,lap);
   const lid=new THREE.Group();lid.position.set(0,.02,.12);lid.rotation.x=-.3;lap.add(lid);box(.36,.24,.012,M(0x9aa0a8,{metalness:.5,roughness:.35}),0,.12,0,lid);
-  const screenMat=new THREE.MeshBasicMaterial({map:screenTex,color:SEAT_COLOR});const sc=new THREE.Mesh(new THREE.PlaneGeometry(.32,.2),screenMat);sc.position.set(0,.12,-.008);sc.rotation.y=Math.PI;lid.add(sc);
+  const screenMat=new THREE.MeshBasicMaterial({map:screenTex,color:SEAT_COLOR});const sc=new THREE.Mesh(new THREE.PlaneGeometry(.32,.2),screenMat);sc.position.set(0,.12,-.008);sc.rotation.y=Math.PI;sc.userData.live=true;lid.add(sc);
   const xe=dx<0?ends[0]:dx>0?ends[1]:(s<0?ends[0]:ends[1]);
   const chain=az=>s>0?[V(x,az),V(x,zc)]:[V(xe,az),V(xe,cz-D/2-1.15),V(x,cz-D/2-1.15),V(x,zc)];
   seatInfo(x,zc,face,chain,screenMat,top,topMat,'長桌座位')}));
@@ -335,7 +335,7 @@ const meetSeats=[11,12.4,13.8,15.2];
  meetSeats.forEach(x=>{chair(x,-8.9,0);chair(x,-5.1,Math.PI)});lamp(13.5,-7,0xffd2a0,1.2,11)}
 const meetTex=document.createElement('canvas');meetTex.width=512;meetTex.height=256;
 const meetT=new THREE.CanvasTexture(meetTex);meetT.encoding=THREE.sRGBEncoding;
-const meetScreen=new THREE.Mesh(new THREE.PlaneGeometry(4,2),new THREE.MeshBasicMaterial({map:meetT}));meetScreen.position.set(13.5,1.9,-11.95);scene.add(meetScreen);
+const meetScreen=new THREE.Mesh(new THREE.PlaneGeometry(4,2),new THREE.MeshBasicMaterial({map:meetT}));meetScreen.position.set(13.5,1.9,-11.95);meetScreen.userData.live=true;scene.add(meetScreen);
 function drawMeet(title,sub){const g=meetTex.getContext('2d');g.fillStyle='#120f1f';g.fillRect(0,0,512,256);g.strokeStyle='#b38cff';g.lineWidth=6;g.strokeRect(3,3,506,250);
  g.fillStyle='#e9ddff';g.font=`700 64px ${FONT}`;g.textAlign='center';g.fillText(title,256,120);g.fillStyle='#a593c8';g.font=`500 34px ${FONT}`;g.fillText(sub,256,185);meetT.needsUpdate=true}
 /* 茶水間與休息區 */
@@ -363,6 +363,23 @@ for(let i=0;i<80;i++){const a=rnd(0,Math.PI*2),r=rnd(44,110),w=rnd(3,8),d=rnd(3,
  cityPos.push(px,y,pz);const c=new THREE.Color(pick([0xffd28a,0xffb35c,0xcfe3ff,0xffe7b8]));cityCol.push(c.r,c.g,c.b)}}
 const cityGeo=new THREE.BufferGeometry();cityGeo.setAttribute('position',new THREE.Float32BufferAttribute(cityPos,3));cityGeo.setAttribute('color',new THREE.Float32BufferAttribute(cityCol,3));
 const cityPts=new THREE.Points(cityGeo,new THREE.PointsMaterial({size:.45,vertexColors:true}));scene.add(cityPts);
+
+/* 合併不會動的模型：單色材質把顏色寫進頂點色，再依質感分成霧面／半光／金屬三類；
+   有貼圖、透明或會換色的材質各自合併。可互動的桌面與螢幕（userData.hover／live）保持獨立 */
+(function mergeStatic(){
+ scene.updateMatrixWorld(true);
+ const KIND={matte:M(0xffffff,{vertexColors:true}),satin:M(0xffffff,{vertexColors:true,roughness:.45}),metal:M(0xffffff,{vertexColors:true,roughness:.38,metalness:.45})};
+ const groups=new Map(),olds=[];
+ scene.traverse(o=>{if(!o.isMesh||o.userData.hover||o.userData.live)return;
+  const m=o.material,paint=m.isMeshStandardMaterial&&!m.map&&!m.transparent&&m!==buildingMat&&m!==groundMat;
+  const mat=paint?KIND[m.metalness>=.2?'metal':m.roughness<.6?'satin':'matte']:m,key=mat.uuid+o.castShadow+o.receiveShadow;
+  const g=o.geometry.clone().applyMatrix4(o.matrixWorld);g.clearGroups();
+  if(paint){g.deleteAttribute('uv');const n=g.attributes.position.count,c=new Float32Array(n*3);for(let i=0;i<n;i++)m.color.toArray(c,i*3);g.setAttribute('color',new THREE.BufferAttribute(c,3))}
+  if(!groups.has(key))groups.set(key,{mat,gs:[],cast:o.castShadow,receive:o.receiveShadow});
+  groups.get(key).gs.push(g);olds.push(o)});
+ olds.forEach(o=>{let p=o.parent;p.remove(o);o.geometry.dispose();while(p!==scene&&!p.children.length){const up=p.parent;up.remove(p);p=up}});
+ groups.forEach(G=>{const mesh=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(G.gs),G.mat);mesh.castShadow=G.cast;mesh.receiveShadow=G.receive;scene.add(mesh);G.gs.forEach(g=>g.dispose())});
+})();
 
 /* ---------- 光線（路線） ---------- */
 const flowTex=canvasTex(128,32,(g,W,H)=>{g.fillStyle='rgba(255,255,255,.22)';g.fillRect(0,8,W,16);const gr=g.createLinearGradient(0,0,W*.6,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=gr;g.beginPath();g.moveTo(0,8);g.lineTo(W*.55,8);g.lineTo(W*.68,16);g.lineTo(W*.55,24);g.lineTo(0,24);g.fill()});
