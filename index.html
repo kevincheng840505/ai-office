@@ -257,7 +257,6 @@ const trimMat=new THREE.MeshBasicMaterial({color:0xff7a1a});
 box(FW+1.2,.05,.05,trimMat,0,0,FD/2+.6,scene,false);box(.05,.05,FD+1.2,trimMat,FW/2+.6,0,0,scene,false);
 const groundMat=M(0x0b0f16,{roughness:1});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.7;ground.receiveShadow=true;scene.add(ground);
-const rugs={};
 /* 幾塊中性色地毯，只是讓空間柔和，不代表分區 */
 [[15,7.6,6,4.6,0x6b625a],[9,7,4.6,4.6,0x5d6266]].forEach(([x,z,w,d,c])=>box(w,.02,d,M(c,{roughness:1}),x,.012,z,scene,false));
 
@@ -486,7 +485,7 @@ function person(r){
   for(const key in CLIPS){const src=A.clips.find(c=>c.name.startsWith(CLIPS[key]));if(!src)continue;const c=src.clone();
    c.tracks=c.tracks.map(t=>t.clone());
    c.tracks.forEach(t=>{if(t.name.endsWith('.position')){const vls=t.values;let ox=0,oz=0;if(key==='sit'){ox=vls[0];oz=vls[2]}
-    const k=key==='sit'?1:LEG,y0=key==='sit'?0:vls[1]*(1-LEG)*0;for(let i=0;i<vls.length;i+=3){vls[i]=(vls[i]-ox)*k;vls[i+1]*=k;vls[i+2]=(vls[i+2]-oz)*k}}});
+    const k=key==='sit'?1:LEG;for(let i=0;i<vls.length;i+=3){vls[i]=(vls[i]-ox)*k;vls[i+1]*=k;vls[i+2]=(vls[i+2]-oz)*k}}});
    const a=p.mixer.clipAction(c);a.enabled=true;a.setEffectiveWeight(0);a.play();a.time=Math.random()*c.duration;p.actions[key]=a}});
  scene.add(g);return p}
 
@@ -555,7 +554,7 @@ const whoName=w=>w==='pair'?'COO 與 CEO':byId[w].name;
 const deskChain=id=>emp(id).spot.chain;
 const posOf=id=>{const c=deskChain(id),p=c[c.length-1];return [p.x,p.z]};
 
-function clearWorld(){packets.forEach(p=>{scene.remove(p.line,p.orb);p.line.geometry.dispose()});packets.length=0;emps.forEach(e=>setLine(e,null))}
+function clearWorld(){packets.forEach(p=>{scene.remove(p.line,p.orb);p.line.geometry.dispose();p.orb.material.dispose()});packets.length=0;emps.forEach(e=>setLine(e,null))}
 function resetSim(m){
  clearWorld();mode=m;seed=20261128;simMin=DAY0;day=1;taskSeq=101;dispatchIn=25;meeting=null;pair=null;tasks.length=0;logs.length=0;marks.length=0;for(const k in fired)delete fired[k];occ.clear();
  const free=seats.filter(x=>!x.lead).sort(()=>srnd()-.5);
@@ -737,7 +736,7 @@ $('#dayBtn').onclick=()=>setMode(!isDay);
 /* 滑過與點擊 */
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let hovered=null,downAt=null;const tip=$('#tip');
 function hit(ev,list){const r=renderer.domElement.getBoundingClientRect();ptr.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);return ray.intersectObjects(list,false)[0]}
-function setHover(info){if(hovered===info)return;if(hovered){hovered.topMat.emissive.set(0);const rg=rugs[hovered.key];if(rg)rg.material.emissive.set(0)}hovered=info;if(info){info.topMat.emissive.set(info.color).multiplyScalar(.45);const rg=rugs[info.key];if(rg)rg.material.emissive.set(info.color).multiplyScalar(.12)}}
+function setHover(info){if(hovered===info)return;if(hovered){hovered.topMat.emissive.set(0)}hovered=info;if(info)info.topMat.emissive.set(info.color).multiplyScalar(.45)}
 function showTip(ev,txt){tip.style.display='block';tip.textContent=txt;tip.style.left=ev.clientX+14+'px';tip.style.top=ev.clientY+12+'px'}
 renderer.domElement.addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse')return;const pe=hit(ev,clickables);
  if(pe){renderer.domElement.style.cursor='pointer';setHover(null);const e=pe.object.userData.emp;showTip(ev,`${e.r.name} · ${e.r.title} · ${stLabel(e)} · 負載 ${Math.round(loadOf(e.r.id).pct)}%`);return}
@@ -763,7 +762,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  dispatchIn-=dm;if(dispatchIn<=0){dispatchIn=55+srnd()*45;dispatch()}
  emps.forEach(e=>{tickEmp(e,dm);moveEmp(e,dt,now)});
  for(let i=packets.length-1;i>=0;i--){const p=packets[i];p.d+=dt*(4+speed*.8);let j=1;while(j<p.cum.length-1&&p.cum[j]<p.d)j++;const a=p.pts[j-1],b=p.pts[j],f=Math.min(1,(p.d-p.cum[j-1])/Math.max(1e-4,p.cum[j]-p.cum[j-1]));
-  p.orb.position.set(a.x+(b.x-a.x)*f,.5+Math.sin(now*.01)*.06,a.z+(b.z-a.z)*f);if(p.d>=p.len){scene.remove(p.line,p.orb);p.line.geometry.dispose();packets.splice(i,1);p.done()}}
+  p.orb.position.set(a.x+(b.x-a.x)*f,.5+Math.sin(now*.01)*.06,a.z+(b.z-a.z)*f);if(p.d>=p.len){scene.remove(p.line,p.orb);p.line.geometry.dispose();p.orb.material.dispose();packets.splice(i,1);p.done()}}
  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=dt;const s=1+p.t*4;p.m.scale.set(s,s,s);p.m.material.opacity=Math.max(0,1-p.t/1.1);if(p.t>1.1){scene.remove(p.m);p.m.material.dispose();pulses.splice(i,1)}}
  flowTex.offset.x-=dt*(1.2+speed*.25);
  seats.forEach(s=>s.screenMat.color.setHex(0x1c2026));emps.forEach(e=>{const d=e.spot.seat;if(!d||e.state!=='work')return;const on=!!e.task;d.screenMat.color.set(on?DEPT[e.task.dept].hex:e.r.color);if(!on)d.screenMat.color.multiplyScalar(.35)});
