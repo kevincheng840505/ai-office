@@ -173,12 +173,17 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeri
 <div id="card" role="dialog" aria-label="成員資訊"></div>
 <div id="hint">拖曳旋轉 · 滾輪縮放 · 右鍵平移 · 點人物看負載 · 切換「建議分工」比較差異</div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>
+/* 載入失敗時把讀取畫面換成錯誤訊息，不要一直停在讀取中 */
+function loadFail(){const l=document.getElementById('loading');if(l){l.style.opacity=1;l.textContent='載入失敗，請檢查網路後重新整理'}}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="loadFail()"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" onerror="loadFail()"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js" onerror="loadFail()"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js" onerror="loadFail()"></script>
 <script>
 {
+if(!window.THREE||!THREE.OrbitControls||!THREE.GLTFLoader||!THREE.BufferGeometryUtils){loadFail();throw new Error('Three.js 沒有完整載入')}
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a), rint=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
 const fmtT=m=>{m=Math.floor(m);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -426,7 +431,9 @@ const ringGeo=new THREE.RingGeometry(.42,.54,36),hitGeo=new THREE.CylinderGeomet
 const gltfLoader=new THREE.GLTFLoader();
 const CLIPS={idle:'Idle',walk:'Walk',sit:'Sit idle',talk:'Talk with gestures',chat:'Talk',look:'Look around',phone:'Phone call'};
 const modelUrl=n=>(window.MODEL_MAP&&window.MODEL_MAP[n])||'models/'+n+'.glb';
-const animReady=new Promise(res=>gltfLoader.load(modelUrl('anim'),g=>res({clips:g.animations,rig:g.scene.getObjectByName('Armature')}),undefined,()=>res(null)));
+/* 模型載入失敗、缺骨架或 30 秒沒回應都顯示錯誤；逾時後才到的模型仍會照常開場 */
+const animReady=new Promise(res=>{const slow=setTimeout(loadFail,30000),bad=err=>{clearTimeout(slow);console.error('角色模型載入失敗',err);loadFail();res(null)};
+ gltfLoader.load(modelUrl('anim'),g=>{const rig=g.scene.getObjectByName('Armature');if(!rig)return bad('找不到 Armature');clearTimeout(slow);res({clips:g.animations,rig})},undefined,bad)});
 /* 卡通材質：三階明暗＋固定粗細的描邊 */
 const toonGrad=(()=>{const t=new THREE.DataTexture(new Uint8Array([85,85,85,255,150,150,150,255,205,205,205,255]),3,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const _tm={};const TM=c=>_tm[c]||(_tm[c]=new THREE.MeshToonMaterial({color:c,gradientMap:toonGrad}));
@@ -795,7 +802,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(follow){const P=follow.p.g.position;const delta=V(P.x,P.z,.9).sub(controls.target).multiplyScalar(Math.min(1,dt*4));controls.target.add(delta);camera.position.add(delta);const off=camera.position.clone().sub(controls.target),L=off.length();if(L>11){off.setLength(L+(11-L)*Math.min(1,dt*1.5));camera.position.copy(controls.target).add(off)}}
  controls.update();renderer.render(scene,camera);
  uiAcc+=dt;if(uiAcc>.25){uiAcc=0;renderTasks();renderTeam();renderKpi();renderTimeline();renderCard()}}
-if(location.hash==='#debug')window.__dbg={camera,controls,emps,scene,stopFollow,startMeeting,SP,goTo,renderer};$('#loading').style.opacity=0;setTimeout(()=>$('#loading').remove(),700);requestAnimationFrame(frame);
+if(location.hash==='#debug')window.__dbg={camera,controls,emps,scene,stopFollow,startMeeting,SP,goTo,renderer};
+animReady.then(A=>{if(!A)return;last=performance.now();requestAnimationFrame(frame);$('#loading').style.opacity=0;setTimeout(()=>$('#loading').remove(),700)});
 }
 </script>
 </body>
